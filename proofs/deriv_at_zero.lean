@@ -171,8 +171,16 @@ private lemma euler_prod_le (N : ℕ) :
   have hle_ins : ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) ≤
       ∏ p ∈ insert 2 P3, (1 + primeWeight p / (p : ℝ)) := by
     rw [← Finset.prod_sdiff hsub]
-    have h1 : 1 ≤ ∏ p ∈ (insert 2 P3) \ P, (1 + primeWeight p / (p : ℝ)) :=
-      Finset.one_le_prod' fun p hp => hge1 p (Finset.mem_sdiff.mp hp).1
+    have h1 : 1 ≤ ∏ p ∈ (insert 2 P3) \ P, (1 + primeWeight p / (p : ℝ)) := by
+      have hge1' : ∀ p ∈ (insert 2 P3) \ P, 1 ≤ 1 + primeWeight p / (p : ℝ) :=
+        fun p hp => hge1 p (Finset.mem_sdiff.mp hp).1
+      induction (insert 2 P3) \ P using Finset.induction_on with
+      | empty => simp
+      | @insert a s ha ih =>
+        rw [Finset.prod_insert ha]
+        have ha1 := hge1' a (Finset.mem_insert_self a s)
+        have hs1 := ih (fun p hp => hge1' p (Finset.mem_insert_of_mem hp))
+        nlinarith
     have h2 : 0 ≤ ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) :=
       Finset.prod_nonneg fun p hp => le_trans zero_le_one (hge1 p (hsub hp))
     nlinarith
@@ -220,7 +228,9 @@ private lemma euler_prod_le (N : ℕ) :
       have hpN : p ≤ N := (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1).2
       exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     have hsum1 : ∑ j ∈ P3_img, (1 : ℝ) / ((j : ℝ) ^ 2) ≤ 1 := by
-      have h := Finset.sum_le_sum_of_subset_of_nonneg himg_sub (fun _ _ _ => by positivity)
+      have h : ∑ j ∈ P3_img, (1 : ℝ) / ((j : ℝ) ^ 2) ≤
+          ∑ j ∈ Finset.Icc 2 N, (1 : ℝ) / ((j : ℝ) ^ 2) :=
+        Finset.sum_le_sum_of_subset_of_nonneg himg_sub (fun j _ _ => by positivity)
       have h2 := sum_inv_sq_Icc_le 1 N le_rfl
       simpa using le_trans h h2
     linarith

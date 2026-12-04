@@ -376,7 +376,7 @@ private lemma card_coprime_Icc_le (K W : ℕ) (hW : 0 < W) :
     have hmod : a % W = b % W := congrArg Prod.snd heq
     have ha := Nat.div_add_mod a W
     have hb := Nat.div_add_mod b W
-    omega
+    rw [← ha, ← hb, hdiv, hmod]
   have hf_sub : ((Finset.Icc 1 K).filter (fun k => Nat.Coprime k W)).image f ⊆
       (Finset.range q) ×ˢ ((Finset.range W).filter (fun r => Nat.Coprime r W)) := by
     intro p hp
@@ -705,6 +705,7 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
   have hb_posR : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb_pos
   set S_sqrt : ℕ := Nat.sqrt K
   have hS_pos : 0 < S_sqrt := by
+    have h4 : 4 ≤ K := by nlinarith
     have : 2 ≤ S_sqrt := Nat.le_sqrt.mpr (by omega)
     omega
   -- Lower bound `G.card`.
@@ -734,6 +735,7 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
       rw [sub_le_iff_le_add, div_le_iff₀ hW_posR]; linarith
     exact mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg (φ W))
   have hBad_le := card_bad_upper_bound hM2 (by omega : M * M ≤ K) hx_pos hh_pos hM_ge_ratio
+  dsimp only at hBad_le
   have hBad_sub : Bad ⊆ G := Finset.filter_subset _ _
   have hGood_card : (G.card : ℝ) - (Bad.card : ℝ) = ((G \ Bad).card : ℝ) := by
     have hcard : (G \ Bad).card = G.card - Bad.card := by
@@ -744,7 +746,9 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
     have h1 : ((K : ℝ) * (φ W : ℝ)) / (W : ℝ) - (φ W : ℝ) - 1 ≤ (G.card : ℝ) := by
       have : ((K : ℝ) / (W : ℝ) - 1) * (φ W : ℝ) = ((K : ℝ) * (φ W : ℝ)) / (W : ℝ) - (φ W : ℝ) := by ring
       linarith [hG_card, hKW_lb]
-    linarith [hGood_card, hBad_le]
+    have hhalf : ((K : ℝ) * (φ W : ℝ)) / (W : ℝ) - ((K : ℝ) * (φ W : ℝ)) / (2 * (W : ℝ)) =
+        ((K : ℝ) * (φ W : ℝ)) / (2 * (W : ℝ)) := by ring
+    linarith [hGood_card, hBad_le, h1, hhalf]
   -- Compare `K` with `b / m`: `(b : ℝ) / m - 1 ≤ K ≤ (b : ℝ) / m`.
   have hK_le_bm : (K : ℝ) ≤ (b : ℝ) / (m : ℝ) := by
     have : K * m ≤ b - 1 := Nat.div_mul_le_self (b - 1) m
@@ -752,8 +756,10 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
     exact (le_div_iff₀ hm_pos).mpr hR
   have hbm_sub1_le_K : (b : ℝ) / (m : ℝ) - 1 ≤ (K : ℝ) := by
     have hlt : b - 1 < (K + 1) * m := by
-      have := Nat.lt_div_mul_add (by omega : 0 < m) (a := b - 1)
-      nlinarith
+      have h1 := Nat.lt_div_mul_add (by omega : 0 < m) (a := b - 1)
+      have h2 : (K + 1) * m = K * m + m := by ring
+      change b - 1 < K * m + m at h1
+      omega
     have hbm : b ≤ (K + 1) * m := by omega
     have hR : (b : ℝ) ≤ ((K : ℝ) + 1) * (m : ℝ) := by
       have : (b : ℝ) ≤ (((K + 1) * m : ℕ) : ℝ) := by exact_mod_cast hbm
@@ -767,13 +773,14 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
       have hsq : K < (S_sqrt + 1) * (S_sqrt + 1) := Nat.lt_succ_sqrt K
       have hsqR : (K : ℝ) ≤ ((S_sqrt + 1 : ℕ) : ℝ) ^ 2 := by
         have : (K : ℝ) < (((S_sqrt + 1) * (S_sqrt + 1) : ℕ) : ℝ) := by exact_mod_cast hsq
-        push_cast at this; nlinarith
+        push_cast at this ⊢; nlinarith
       linarith [hbm_sub1_le_K]
     have h2 := Real.sqrt_le_sqrt h1
     rw [Real.sqrt_sq (by positivity)] at h2
     push_cast at h2; exact h2
   have hS_ge_half_sqrt : Real.sqrt ((b : ℝ) / (m : ℝ) - 1) / 2 ≤ (S_sqrt : ℝ) := by
     have hS2 : (2 : ℝ) ≤ (S_sqrt : ℝ) := by
+      have h4 : 4 ≤ K := by nlinarith
       have : 2 ≤ S_sqrt := Nat.le_sqrt.mpr (by omega)
       exact_mod_cast this
     linarith [hsqrt_K]
@@ -803,11 +810,13 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
         have := mul_le_mul_of_nonneg_right hdiff_le1 (Nat.cast_nonneg (φ W))
         linarith
       rw [div_le_div_iff₀ (by positivity) hbm1_pos]
-      nlinarith
+      have hmul := mul_le_mul hnum (by linarith : (b : ℝ) / (m : ℝ) - 1 ≤ 2 * (b : ℝ))
+        (le_of_lt hbm1_pos) (by positivity)
+      linarith
     linarith
   have hterm2 : ((φ W : ℝ) + 1) / (b : ℝ) ≤ (2 * (W : ℝ) + 1) / ((b : ℝ) / (m : ℝ) - 1) := by
     rw [div_le_div_iff₀ hb_posR hbm1_pos]
-    nlinarith
+    exact mul_le_mul (by linarith) hbm_le_b (le_of_lt hbm1_pos) (by positivity)
   have hterm3 : ((φ W : ℝ) * (S_sqrt : ℝ) + (K : ℝ) / (S_sqrt : ℝ)) / (b : ℝ) ≤
       ((W : ℝ) + 2) / Real.sqrt ((b : ℝ) / (m : ℝ) - 1) := by
     have hsq_pos : 0 < Real.sqrt ((b : ℝ) / (m : ℝ) - 1) := Real.sqrt_pos.mpr hbm1_pos
@@ -922,7 +931,7 @@ theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistribution
         have : m * k ≤ m * ((b - 1) / m) := Nat.mul_le_mul_left m hkIcc.2
         have : m * ((b - 1) / m) ≤ b - 1 := Nat.mul_div_le (b - 1) m
         omega
-      rw [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_filter, Finset.mem_range, Finset.mem_range]
+      rw [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_filter, Finset.mem_range]
       refine ⟨⟨hmk_lt_b, ?_⟩, fun hmem => hmem.2 ?_⟩
       · simp only [A, Set.mem_setOf_eq]
         rw [Nat.totient_mul hcop_mk]
@@ -992,8 +1001,8 @@ theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistribution
     Real.tendsto_sqrt_atTop.comp hbm_atTop
   have herr2 : Tendsto (fun b : ℕ => (x / h) * (((W : ℝ) + 2) / Real.sqrt ((b : ℝ) / (m : ℝ) - 1)))
       atTop (𝓝 0) := by
-    have h := Tendsto.const_div_atTop hsqrt_atTop ((W : ℝ) + 2)
-    simpa using h.const_mul (x / h)
+    have h0 := Tendsto.const_div_atTop hsqrt_atTop ((W : ℝ) + 2)
+    simpa using h0.const_mul (x / h)
   have hlhs_tend : Tendsto (fun b : ℕ =>
       (φ W : ℝ) / (2 * (m : ℝ) * (W : ℝ)) -
         ((2 * (W : ℝ) + 2) / ((b : ℝ) / (m : ℝ) - 1) +
@@ -1046,7 +1055,9 @@ theorem erdos_50_not_deriv_at_totient_values {f : ℝ → ℝ} (hf : IsDistribut
       linarith
   have hderiv_seq : Tendsto (fun k : ℕ => (f x - f (x - x / ((k : ℝ) + 2))) / (x / ((k : ℝ) + 2)))
       atTop (𝓝 y) := by
-    have hcomp := (hasDerivWithinAt_iff_tendsto_slope.mp hy).comp hseq
+    have hy_slope : Tendsto (slope f x) (𝓝[Set.Icc 0 1 \ {x}] x) (𝓝 y) := by
+      rwa [← hasDerivWithinAt_iff_tendsto_slope]
+    have hcomp := hy_slope.comp hseq
     refine hcomp.congr fun k => ?_
     simp only [Function.comp_apply, slope_def_field]
     have hne : x / ((k : ℝ) + 2) ≠ 0 := ne_of_gt (div_pos hx_pos (by positivity))
@@ -1057,9 +1068,12 @@ theorem erdos_50_not_deriv_at_totient_values {f : ℝ → ℝ} (hf : IsDistribut
   -- On the other hand, `dist_left_increment_ge_at_totient` forces the slope to tend to `+∞`.
   have hslope_atTop : Tendsto (fun k : ℕ => (f x - f (x - x / ((k : ℝ) + 2))) / (x / ((k : ℝ) + 2)))
       atTop atTop := by
-    refine tendsto_atTop_mono' atTop ?_ ?_ (f := fun k : ℕ =>
-        ((k : ℝ) + 2) / (4 * (m : ℝ) * x * Real.sqrt (4 * ((k : ℝ) + 2) + 9)))
-    · filter_upwards [eventually_ge_atTop m] with k hk
+    let g : ℕ → ℝ := fun k =>
+      ((k : ℝ) + 2) / (4 * (m : ℝ) * x * Real.sqrt (4 * ((k : ℝ) + 2) + 9))
+    have hle_ev : ∀ᶠ k : ℕ in atTop,
+        g k ≤ (f x - f (x - x / ((k : ℝ) + 2))) / (x / ((k : ℝ) + 2)) := by
+      filter_upwards [eventually_ge_atTop m] with k hk
+      dsimp only [g]
       set h := x / ((k : ℝ) + 2)
       have hh0 : 0 < h := div_pos hx_pos (by positivity)
       have hhx : h < x := by
@@ -1100,8 +1114,10 @@ theorem erdos_50_not_deriv_at_totient_values {f : ℝ → ℝ} (hf : IsDistribut
           exact mul_le_mul_of_nonneg_left this (by positivity)
         linarith
       linarith
-    · rw [tendsto_atTop_atTop]
+    have hlb_atTop : Tendsto g atTop atTop := by
+      rw [tendsto_atTop_atTop]
       intro C
+      dsimp only [g]
       set B := max 0 C
       refine ⟨Nat.ceil ((12 * (m : ℝ) * x * B) ^ 2), fun k hk => ?_⟩
       have hk2_pos : (0 : ℝ) < (k : ℝ) + 2 := by positivity
@@ -1139,6 +1155,7 @@ theorem erdos_50_not_deriv_at_totient_values {f : ℝ → ℝ} (hf : IsDistribut
         mul_le_mul_of_nonneg_right hB_le (Real.sqrt_nonneg _)
       rw [Real.mul_self_sqrt (le_of_lt hk2_pos)] at h3
       linarith
+    exact tendsto_atTop_mono' atTop hle_ev hlb_atTop
   exact not_tendsto_atTop_of_tendsto_nhds hderiv_seq hslope_atTop
 
 /-- Corollary: `f` is not differentiable at `x = 1`. -/
