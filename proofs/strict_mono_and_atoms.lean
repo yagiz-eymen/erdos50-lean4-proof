@@ -41,12 +41,14 @@ theorem dist_strictMono {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f) :
   have hh0 : 0 < h := by dsimp [h]; linarith
   have hhx : h < xm := by dsimp [h]; linarith
   have hinc := dist_left_increment_ge_at_totient hf hm1 hh0 hhx
+  dsimp only at hinc
   have hM_pos : 0 < 1 / (4 * (m : ℝ) * Real.sqrt (2 * (max m (Nat.ceil (2 * xm / h) + 1) : ℝ) + 1)) := by
     have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
     have hsq_pos : 0 < Real.sqrt (2 * (max m (Nat.ceil (2 * xm / h) + 1) : ℝ) + 1) :=
       Real.sqrt_pos.mpr (by positivity)
     positivity
   have hsub_eq : xm - h = a₁ := by dsimp [h]; ring
+  change _ ≤ f xm - f (xm - h) at hinc
   rw [hsub_eq] at hinc
   have hfa : f a ≤ f a₁ := dist_mono hf ha ⟨by linarith, by linarith⟩ (by dsimp [a₁]; linarith)
   have hfb : f xm ≤ f b := dist_mono hf ⟨by linarith, by linarith⟩ hb (by dsimp [b₁]; linarith)
@@ -134,9 +136,11 @@ theorem erdos_50_not_deriv_of_liminf_zero {f : ℝ → ℝ} (hf : IsDistribution
   have hM_le : (M : ℝ) ≤ 3 / δ := by
     have hm_le_inv : (m : ℝ) ≤ 1 / δ := by
       rw [le_div_iff₀ hδ_pos']
+      have hB_ge1 : (1 : ℝ) ≤ B := le_max_left 1 (y + 1)
       have hB1 : (1 : ℝ) ≤ (24 * B) ^ 2 := by nlinarith
       have h1 : (m : ℝ) * δ ≤ (m : ℝ) ^ 2 * δ := by nlinarith
-      have h2 : (m : ℝ) ^ 2 * δ ≤ (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ := by nlinarith
+      have h2 : (m : ℝ) ^ 2 * δ ≤ (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ := by
+        exact mul_le_mul_of_nonneg_right hB1 (by positivity) |> fun h => by linarith
       linarith
     have hceil_lt : (Nat.ceil (2 * xm / (2 * δ)) : ℝ) < 1 / δ + 1 := by
       have hratio_le : 2 * xm / (2 * δ) ≤ 1 / δ := by
@@ -304,7 +308,7 @@ private lemma tendsto_poly_div_two_pow (k : ℕ) :
         nlinarith [Nat.cast_nonneg (α := ℝ) t]
       calc Real.exp ((k : ℝ) * (r * (t : ℝ)))
           ≤ Real.exp ((t : ℝ) * Real.log (3 / 2)) := Real.exp_le_exp.mpr hle
-        _ = (Real.exp (Real.log (3 / 2))) ^ t := by rw [mul_comm, Real.exp_nat_mul]
+        _ = (Real.exp (Real.log (3 / 2))) ^ t := by rw [Real.exp_nat_mul]
         _ = (3 / 2 : ℝ) ^ t := by rw [Real.exp_log (by norm_num)]
     have hnum : ((t + 1 : ℕ) : ℝ) ^ k ≤ C * (3 / 2 : ℝ) ^ t :=
       le_trans hpow (mul_le_mul_of_nonneg_left hexp_le (by positivity))
