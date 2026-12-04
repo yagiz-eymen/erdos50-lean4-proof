@@ -53,10 +53,9 @@ private lemma prod_primes_dvd' {S : Finset ℕ} {n : ℕ}
 
 private lemma choose_two_mul_add_one_le (k : ℕ) : Nat.choose (2 * k + 1) k ≤ 4 ^ k := by
   have hsymm : Nat.choose (2 * k + 1) (k + 1) = Nat.choose (2 * k + 1) k := by
-    have := Nat.choose_symm_add (k := k) (n := k + 1)
-    have h1 : k + (k + 1) = 2 * k + 1 := by omega
-    rw [h1] at this
-    exact this.symm
+    have h1 := Nat.choose_symm (show k ≤ 2 * k + 1 by omega)
+    have h2 : 2 * k + 1 - k = k + 1 := by omega
+    rwa [h2] at h1
   have hsum : ∑ i ∈ Finset.range (2 * k + 2), Nat.choose (2 * k + 1) i = 2 ^ (2 * k + 1) :=
     Nat.sum_range_choose (2 * k + 1)
   have hsub : ({k, k + 1} : Finset ℕ) ⊆ Finset.range (2 * k + 2) := by
@@ -80,7 +79,7 @@ theorem primorial_le_four_pow (n : ℕ) : primorialUpTo n ≤ 4 ^ n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases h2 : n ≤ 2
-    · interval_cases n <;> decide
+    · rcases (by omega : n = 0 ∨ n = 1 ∨ n = 2) with rfl | rfl | rfl <;> decide
     · by_cases heven : n % 2 = 0
       · -- Even `n ≥ 4` is composite, so `primorialUpTo n = primorialUpTo (n - 1) ≤ 4^(n-1) ≤ 4^n`.
         have hnotp : ¬ n.Prime := by
@@ -176,10 +175,13 @@ private lemma sum_inv_prime_dyadic_le {j : ℕ} (hj : 1 ≤ j) :
       have h1 : Real.log ((2 : ℝ) ^ j) ≤ Real.log (p : ℝ) :=
         Real.log_le_log (by positivity) (le_of_lt hp_gt)
       rwa [Real.log_pow] at h1
-    rw [div_le_div_iff₀ hp_pos hden_pos, one_mul]
+    rw [div_le_div_iff₀ hp_pos hden_pos, one_mul, mul_comm (Real.log (p : ℝ)) (p : ℝ)]
     exact mul_le_mul (le_of_lt hp_gt) hlog_ge (by positivity) (le_of_lt hp_pos)
   have hsum1 := Finset.sum_le_sum hterm
-  rw [← Finset.sum_div] at hsum1
+  have hsum_div : ∑ p ∈ B, Real.log (p : ℝ) / ((2 : ℝ) ^ j * ((j : ℝ) * Real.log 2)) =
+      (∑ p ∈ B, Real.log (p : ℝ)) / ((2 : ℝ) ^ j * ((j : ℝ) * Real.log 2)) := by
+    simp only [div_eq_mul_inv, ← Finset.sum_mul]
+  rw [hsum_div] at hsum1
   have hB_sub : B ⊆ (Finset.Icc 1 (2 ^ (j + 1))).filter Nat.Prime := fun p hp => by
     have hp' := Finset.mem_filter.mp hp
     have hpI := Finset.mem_Icc.mp hp'.1
@@ -232,13 +234,15 @@ private lemma harmonic_sum_le_one_add_log {L : ℕ} (hL : 1 ≤ L) :
         have hL_posR : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL_pos
         have hL1_posR : (0 : ℝ) < ((L + 1 : ℕ) : ℝ) := by positivity
         have hexp : 1 - 1 / ((L + 1 : ℕ) : ℝ) ≤ Real.exp (-1 / ((L + 1 : ℕ) : ℝ)) := by
-          have := Real.add_one_le_exp (-1 / ((L + 1 : ℕ) : ℝ))
+          have h1 := Real.add_one_le_exp (-1 / ((L + 1 : ℕ) : ℝ))
+          have h2 : 1 - 1 / ((L + 1 : ℕ) : ℝ) = -1 / ((L + 1 : ℕ) : ℝ) + 1 := by ring
           linarith
         have hfrac : 1 - 1 / ((L + 1 : ℕ) : ℝ) = (L : ℝ) / ((L + 1 : ℕ) : ℝ) := by
           push_cast; field_simp; ring
         rw [hfrac] at hexp
         have hlog := Real.log_le_log (div_pos hL_posR hL1_posR) hexp
         rw [Real.log_div (ne_of_gt hL_posR) (ne_of_gt hL1_posR), Real.log_exp] at hlog
+        have hneg : -1 / ((L + 1 : ℕ) : ℝ) = -(1 / ((L + 1 : ℕ) : ℝ)) := by ring
         linarith
       linarith
 
@@ -265,11 +269,23 @@ private lemma sum_inv_prime_le_log_log (M : ℕ) :
       omega
     exact Finset.mem_biUnion.mpr ⟨j, Finset.mem_Icc.mpr ⟨hj1, hjL⟩,
       Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hlo, hhi⟩, hp'.2⟩⟩
+  have hdisj : Set.PairwiseDisjoint (Finset.Icc 1 L : Set ℕ) blk := by
+    intro j₁ _ j₂ _ hne
+    dsimp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro p hp1 hp2
+    have h1 := Finset.mem_Icc.mp (Finset.mem_filter.mp hp1).1
+    have h2 := Finset.mem_Icc.mp (Finset.mem_filter.mp hp2).1
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have : 2 ^ (j₁ + 1) ≤ 2 ^ j₂ := Nat.pow_le_pow_right (by norm_num) (by omega)
+      omega
+    · have : 2 ^ (j₂ + 1) ≤ 2 ^ j₁ := Nat.pow_le_pow_right (by norm_num) (by omega)
+      omega
   calc ∑ p ∈ (Finset.Icc 3 M).filter Nat.Prime, (1 : ℝ) / (p : ℝ)
       ≤ ∑ p ∈ (Finset.Icc 1 L).biUnion blk, (1 : ℝ) / (p : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
-    _ ≤ ∑ j ∈ Finset.Icc 1 L, ∑ p ∈ blk j, (1 : ℝ) / (p : ℝ) :=
-        Finset.sum_biUnion_le (f := fun p => (1 : ℝ) / (p : ℝ)) (fun _ _ => by positivity)
+    _ = ∑ j ∈ Finset.Icc 1 L, ∑ p ∈ blk j, (1 : ℝ) / (p : ℝ) :=
+        Finset.sum_biUnion hdisj
     _ ≤ ∑ j ∈ Finset.Icc 1 L, (4 / (j : ℝ)) :=
         Finset.sum_le_sum fun j hj => sum_inv_prime_dyadic_le (Finset.mem_Icc.mp hj).1
     _ = 4 * ∑ j ∈ Finset.Icc (1 : ℕ) L, (1 : ℝ) / (j : ℝ) := by
@@ -300,7 +316,7 @@ theorem primorial_totient_mertens_lb (M : ℕ) :
         have hdvd_mem : ∀ (T : Finset ℕ), (∀ p ∈ T, p.Prime) → q ∣ ∏ p ∈ T, p → q ∈ T := by
           intro T; classical
           induction T using Finset.induction_on with
-          | empty => intro _ h1; simp at h1; exact absurd h1 hq.not_dvd_one
+          | empty => intro _ h1; simp at h1; exact absurd h1 hq.ne_one
           | @insert p t hp ih =>
             intro hT hd; rw [Finset.prod_insert hp] at hd
             rcases hq.dvd_mul.mp hd with hqp | hqt
@@ -351,7 +367,7 @@ theorem primorial_totient_mertens_lb (M : ℕ) :
         intro p hp
         have := Finset.mem_Icc.mp hp
         omega
-      rw [hP_empty, hP3_empty, Finset.prod_empty, Finset.prod_empty]
+      rw [hP_empty, hP3_empty, Finset.prod_empty]
       norm_num
   -- For every `p ∈ P3`, `exp(-3 / (2 * p)) ≤ 1 - 1 / p`.
   have hexp_le : Real.exp (-(3 / 2 : ℝ) * ∑ p ∈ P3, (1 : ℝ) / (p : ℝ)) ≤ ∏ p ∈ P3, (1 - 1 / (p : ℝ)) := by
@@ -379,7 +395,9 @@ theorem primorial_totient_mertens_lb (M : ℕ) :
   have hL_pos : 0 < L := by positivity
   have harg : -6 - 6 * Real.log L ≤ -(3 / 2 : ℝ) * ∑ p ∈ P3, (1 : ℝ) / (p : ℝ) := by linarith
   have hexp_eval : Real.exp (-6 - 6 * Real.log L) = Real.exp (-6) / L ^ 6 := by
-    rw [sub_eq_add_neg, Real.exp_add, Real.exp_neg, ← div_eq_mul_inv]
+    rw [sub_eq_add_neg, Real.exp_add, div_eq_mul_inv]
+    congr 1
+    rw [Real.exp_neg]
     congr 1
     rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.exp_nat_mul, Real.exp_log hL_pos]
   have hbound : Real.exp (-6) / L ^ 6 ≤ ∏ p ∈ P3, (1 - 1 / (p : ℝ)) := by
@@ -542,7 +560,8 @@ theorem erdos_50_not_deriv_mertens_exponent {f : ℝ → ℝ} (hf : IsDistributi
     have hlogM_R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (5 : ℝ) ^ 6 * L ^ 6 := by
       have h1 : ((Nat.log 2 M + 1 : ℕ) : ℝ) ≤ 5 * L := by
         have : ((Nat.log 2 M + 1 : ℕ) : ℝ) ≤ ((5 * (Nat.log 2 m + 2) : ℕ) : ℝ) := by exact_mod_cast hlogM_le
-        push_cast at this; exact this
+        dsimp only [L]
+        push_cast at this ⊢; exact this
       have h2 := pow_le_pow_left₀ (Nat.cast_nonneg _) h1 6
       rwa [mul_pow] at h2
     have hprod_le : (m : ℝ) * δ * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (5 : ℝ) ^ 6 / L ^ 2 := by
@@ -577,8 +596,8 @@ theorem erdos_50_not_deriv_mertens_exponent {f : ℝ → ℝ} (hf : IsDistributi
             (Nat.ceil (Real.sqrt (8 * B * (5 : ℝ) ^ 6 * Real.exp 6)) : ℝ) := Nat.le_ceil _
         dsimp [C0]; push_cast; linarith
       have hC0_le_L : (C0 : ℝ) ≤ L := by
-        have : C0 ≤ Nat.log 2 m + 2 := by omega
-        exact_mod_cast this
+        dsimp only [L]
+        exact_mod_cast (by omega : C0 ≤ Nat.log 2 m + 2)
       linarith
     have hL_sq_gt : 8 * B * (5 : ℝ) ^ 6 * Real.exp 6 < L ^ 2 := by
       have hsq := mul_self_lt_mul_self (Real.sqrt_nonneg _) hL_gt
