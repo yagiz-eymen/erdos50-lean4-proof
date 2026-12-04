@@ -366,7 +366,7 @@ private lemma card_coprime_Icc_ge (K W : ℕ) (hW : 0 < W) :
     _ ≤ ((Finset.Icc 1 K).filter (fun k => Nat.Coprime k W)).card := Finset.card_le_card hsub
 
 /-- Number of integers in `[1, K]` coprime to `W` is at most `(K / W + 1) * φ(W)`. -/
-private lemma card_coprime_Icc_le (K W : ℕ) (hW : 0 < W) :
+lemma card_coprime_Icc_le (K W : ℕ) (hW : 0 < W) :
     ((Finset.Icc 1 K).filter (fun k => Nat.Coprime k W)).card ≤ (K / W + 1) * φ W := by
   set q := K / W + 1
   let f : ℕ → ℕ × ℕ := fun k => (k / W, k % W)

@@ -29,7 +29,7 @@ open scoped Nat
 /-! ## 1. Elementary Harmonic & Euler-Product Bound (Density of `φ(m) / m`) -/
 
 /-- Harmonic series lower bound: `1 + k / 2 ≤ ∑_{n=1}^{2^k} 1 / n`. -/
-private lemma harmonic_sum_ge (k : ℕ) :
+lemma harmonic_sum_ge (k : ℕ) :
     1 + (k : ℝ) / 2 ≤ ∑ n ∈ Finset.Icc (1 : ℕ) (2 ^ k), (1 : ℝ) / (n : ℝ) := by
   induction k with
   | zero => simp
@@ -91,7 +91,7 @@ private lemma geom_sum_inv_prime_le {p : ℕ} (hp : 2 ≤ p) (X : ℕ) :
   linarith
 
 /-- Euler-product upper bound on the harmonic sum over `S`-smooth integers in `[1, X]`. -/
-private lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
+lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
     ∑ n ∈ (Finset.Icc 1 X).filter (fun n => n.primeFactors ⊆ S), (1 : ℝ) / (n : ℝ) ≤
       ∏ p ∈ S, (1 / (1 - 1 / (p : ℝ))) := by
   classical
