@@ -47,8 +47,8 @@ private lemma harmonic_sum_ge (k : ℕ) :
       rw [Finset.mem_Icc] at hn1 hn2
       omega
     rw [hsplit, Finset.sum_union hdisj]
-    have hblock : (1 / 2 : ℝ) ≤ ∑ n ∈ Finset.Icc (2 ^ k + 1) (2 ^ (k + 1)), (1 : ℝ) / (n : ℝ) := by
-      have hterm : ∀ n ∈ Finset.Icc (2 ^ k + 1) (2 ^ (k + 1)),
+    have hblock : (1 / 2 : ℝ) ≤ ∑ n ∈ Finset.Icc (2 ^ k + 1 : ℕ) (2 ^ (k + 1)), (1 : ℝ) / (n : ℝ) := by
+      have hterm : ∀ n ∈ Finset.Icc (2 ^ k + 1 : ℕ) (2 ^ (k + 1)),
           (1 : ℝ) / ((2 ^ (k + 1) : ℕ) : ℝ) ≤ (1 : ℝ) / (n : ℝ) := by
         intro n hn
         have hn' := Finset.mem_Icc.mp hn
@@ -140,8 +140,8 @@ private lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀
       have hm_pos : 0 < m := by
         have hn1 : 1 ≤ n := hnI.1
         by_contra h0
-        have : m = 0 := by omega
-        rw [this, mul_zero] at hm_eq
+        have hm0 : m = 0 := Nat.eq_zero_of_not_pos h0
+        rw [hm0, mul_zero] at hm_eq
         omega
       have hk_le : k ≤ X := by
         have h1 : k < 2 ^ k := Nat.lt_two_pow_self
@@ -491,6 +491,8 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
       linarith
     have hm_le_cube : (m : ℝ) ≤ (m : ℝ) ^ 3 := by
       have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by omega : 1 ≤ m)
+      have hsq : (1 : ℝ) ≤ (m : ℝ) ^ 2 := by nlinarith
+      have hcube : (m : ℝ) ^ 3 = (m : ℝ) * (m : ℝ) ^ 2 := by ring
       nlinarith
     have hinv : 1 / ((m : ℝ) ^ 3) < r := by
       rw [div_lt_iff₀ (by positivity)]
@@ -538,6 +540,8 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
       have h1 : (m : ℝ) * δ ≤ (m : ℝ) * (1 / ((m : ℝ) ^ 3)) := mul_le_mul_of_nonneg_left hδ_le' (le_of_lt hm_pos)
       have h2 : (m : ℝ) * (1 / ((m : ℝ) ^ 3)) ≤ 1 := by
         have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by omega : 1 ≤ m)
+        have hsq : (1 : ℝ) ≤ (m : ℝ) ^ 2 := by nlinarith
+        have hcube : (m : ℝ) ^ 3 = (m : ℝ) * (m : ℝ) ^ 2 := by ring
         rw [mul_one_div, div_le_one (by positivity)]
         nlinarith
       linarith
@@ -578,11 +582,14 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
     rw [div_lt_iff₀ (by positivity)] at hchain
     linarith
   have hstep2 : 1 < 24 * B * (m : ℝ) * Real.sqrt δ := by
-    have hδ_eq : δ = Real.sqrt δ * Real.sqrt δ := (Real.mul_self_sqrt (le_of_lt hδ_pos')).symm
     have h1 : 1 * Real.sqrt δ < (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ := by
+      have hrhs : (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ = 24 * B * (m : ℝ) * δ := by
+        calc (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ
+            = 24 * B * (m : ℝ) * (Real.sqrt δ * Real.sqrt δ) := by ring
+          _ = 24 * B * (m : ℝ) * δ := by rw [Real.mul_self_sqrt (le_of_lt hδ_pos')]
       calc 1 * Real.sqrt δ = Real.sqrt δ := one_mul _
         _ < 24 * B * (m : ℝ) * δ := hstep1
-        _ = (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ := by rw [hδ_eq]; ring
+        _ = (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ := hrhs.symm
     exact lt_of_mul_lt_mul_right h1 (le_of_lt hsqrtδ_pos)
   have hsq : 1 < (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ := by
     have h1 := mul_self_lt_mul_self zero_le_one hstep2
@@ -597,7 +604,7 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
     have h1 : (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ ≤ (24 * B) ^ 2 * (m : ℝ) ^ 2 * (1 / ((m : ℝ) ^ 3)) :=
       mul_le_mul_of_nonneg_left hδ_le' (by positivity)
     have h2 : (24 * B) ^ 2 * (m : ℝ) ^ 2 * (1 / ((m : ℝ) ^ 3)) = (24 * B) ^ 2 / (m : ℝ) := by
-      field_simp; ring
+      field_simp
     have h3 : 1 < (24 * B) ^ 2 / (m : ℝ) := by linarith
     rwa [lt_div_iff₀ hm_pos, one_mul] at h3
   have hm_ge_B : (24 * B) ^ 2 < (m : ℝ) := by
@@ -629,7 +636,8 @@ theorem erdos_50_comeager_not_deriv {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
     set xm := (φ m : ℝ) / (m : ℝ)
     set lo := max a (xm - 1 / ((m : ℝ) ^ 3))
-    have hlo_lt : lo < xm := max_lt hma (by have : (0 : ℝ) < 1 / ((m : ℝ) ^ 3) := by positivity; linarith)
+    have hinv_pos : (0 : ℝ) < 1 / ((m : ℝ) ^ 3) := by positivity
+    have hlo_lt : lo < xm := max_lt hma (by linarith)
     have hlo_ge_a : a ≤ lo := le_max_left _ _
     have hlo_ge_xm : xm - 1 / ((m : ℝ) ^ 3) ≤ lo := le_max_right _ _
     refine ⟨(lo + xm) / 2, ⟨by linarith, by linarith⟩, ?_⟩
