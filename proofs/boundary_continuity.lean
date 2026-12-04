@@ -80,7 +80,7 @@ theorem primorial_totient_upper_bound {M : ℕ} (hM : 1 ≤ M) :
           have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.two_le
           have : 1 / (p : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hp2
           linarith)
-        (fun p _ => by have : (0 : ℝ) ≤ 1 / (p : ℝ) := by positivity; linarith)
+        (fun p _ => sub_le_self 1 (by positivity))
     have h2 : 0 ≤ ∏ p ∈ P_X, (1 - 1 / (p : ℝ)) := Finset.prod_nonneg fun p hp => by
       have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
       have : 1 / (p : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hp2
@@ -141,6 +141,8 @@ theorem dist_ge_one_sub_primorial_ratio {f : ℝ → ℝ} (hf : IsDistributionOf
     have hsub : (S_ncop : Set ℕ) ⊆ {n : ℕ | (φ n : ℝ) < c * n} ∩ Set.Iio b := by
       intro n hn
       rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hn
+      have hn1 : 1 ≤ n := hn.1.1
+      have hnb : n ≤ b - 1 := hn.1.2
       refine ⟨?_, by omega⟩
       simp only [Set.mem_setOf_eq]
       have hgcd_ne1 : Nat.gcd n W ≠ 1 := hn.2
@@ -182,7 +184,7 @@ theorem dist_ge_one_sub_primorial_ratio {f : ℝ → ℝ} (hf : IsDistributionOf
                 exact_mod_cast (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hq)).two_le
               have : 1 / (q : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hq2
               linarith)
-            (fun q _ => by have : (0 : ℝ) ≤ 1 / (q : ℝ) := by positivity; linarith)
+            (fun q _ => sub_le_self 1 (by positivity))
         have h1p_nn : 0 ≤ 1 - 1 / (p : ℝ) := by
           have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
           have : 1 / (p : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hp2
@@ -205,9 +207,16 @@ theorem dist_ge_one_sub_primorial_ratio {f : ℝ → ℝ} (hf : IsDistributionOf
     -- `S_ncop.card = (b - 1) - coprime_card ≥ (b - 1) - ((b - 1) / W + 1) * φ W`.
     have hsplit_card : ((Finset.Icc 1 (b - 1)).filter (fun n => Nat.Coprime n W)).card + S_ncop.card =
         b - 1 := by
-      have h := Finset.filter_card_add_filter_neg_card_eq_card (s := Finset.Icc 1 (b - 1))
-        (p := fun n => Nat.Coprime n W)
-      rw [Nat.card_Icc] at h
+      have hdisj : Disjoint ((Finset.Icc 1 (b - 1)).filter (fun n => Nat.Coprime n W)) S_ncop := by
+        rw [Finset.disjoint_left]
+        intro n h1 h2
+        exact (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
+      have hunion : ((Finset.Icc 1 (b - 1)).filter (fun n => Nat.Coprime n W)) ∪ S_ncop =
+          Finset.Icc 1 (b - 1) := by
+        ext n
+        simp only [S_ncop, Finset.mem_union, Finset.mem_filter]
+        tauto
+      rw [← Finset.card_union_of_disjoint hdisj, hunion, Nat.card_Icc]
       omega
     have hcop_le := card_coprime_Icc_le (b - 1) W hW_pos
     have hS_ge : (b : ℝ) - 1 - ((b : ℝ) / (W : ℝ) + 1) * (φ W : ℝ) ≤ (S_ncop.card : ℝ) := by
@@ -372,7 +381,8 @@ theorem dist_ge_inv_of_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio 
           rw [← Finset.mul_prod_erase _ _ hq_sdiff]
           have hqp := Nat.prime_of_mem_primeFactors hq_mk
           have hq_lt1 : 1 - 1 / (q : ℝ) < 1 := by
-            have : (0 : ℝ) < 1 / (q : ℝ) := by exact_mod_cast (by positivity : (0 : ℝ) < 1 / (q : ℝ))
+            have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hqp.pos
+            have : (0 : ℝ) < 1 / (q : ℝ) := by positivity
             linarith
           have hq_nn : 0 ≤ 1 - 1 / (q : ℝ) := by
             have hq2 : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hqp.two_le
@@ -386,7 +396,7 @@ theorem dist_ge_inv_of_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio 
                     (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase hp)).1).two_le
                 have : 1 / (p : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hp2
                 linarith)
-              (fun p _ => by have : (0 : ℝ) ≤ 1 / (p : ℝ) := by positivity; linarith)
+              (fun p _ => sub_le_self 1 (by positivity))
           nlinarith
         have hm_prod_pos : 0 < ∏ p ∈ m.primeFactors, (1 - 1 / (p : ℝ)) := Finset.prod_pos fun p hp => by
           have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
@@ -397,7 +407,7 @@ theorem dist_ge_inv_of_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio 
         have hinj : Set.InjOn (fun k => m * k) (Finset.Icc 1 ((b - 1) / m) : Set ℕ) :=
           fun a _ b' _ h => Nat.eq_of_mul_eq_mul_left (by omega : 0 < m) h
         rw [Finset.card_image_of_injOn hinj, Nat.card_Icc]
-        omega
+        exact Nat.add_sub_cancel _ 1
       have hcard_smooth : SmoothF.card = (Smooth ∩ Set.Iio b).ncard := by
         have h : Smooth ∩ Set.Iio b = (SmoothF : Set ℕ) := by
           ext n; simp only [SmoothF, Set.mem_inter_iff, Set.mem_Iio, Finset.mem_coe,
