@@ -58,7 +58,7 @@ private lemma harmonic_sum_ge (k : ℕ) :
       have hsum := Finset.sum_le_sum hterm
       rw [Finset.sum_const, nsmul_eq_mul, Nat.card_Icc] at hsum
       have hcard : 2 ^ (k + 1) + 1 - (2 ^ k + 1) = 2 ^ k := by
-        have : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
+        rw [pow_succ]
         omega
       rw [hcard] at hsum
       have hval : ((2 ^ k : ℕ) : ℝ) * ((1 : ℝ) / ((2 ^ (k + 1) : ℕ) : ℝ)) = 1 / 2 := by
