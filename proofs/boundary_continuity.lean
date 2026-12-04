@@ -143,7 +143,7 @@ theorem dist_ge_one_sub_primorial_ratio {f : ℝ → ℝ} (hf : IsDistributionOf
       rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc] at hn
       have hn1 : 1 ≤ n := hn.1.1
       have hnb : n ≤ b - 1 := hn.1.2
-      refine ⟨?_, by omega⟩
+      refine ⟨?_, Set.mem_Iio.mpr (by omega)⟩
       simp only [Set.mem_setOf_eq]
       have hgcd_ne1 : Nat.gcd n W ≠ 1 := hn.2
       obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hgcd_ne1

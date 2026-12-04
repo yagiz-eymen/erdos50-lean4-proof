@@ -1,26 +1,46 @@
-# Erdős Problem #50 — Lean 4 Formalization
+# Erdős Problem #50 — Verified Lean 4 Proof Suite
 
 [![Lean 4 Verification CI](https://github.com/yagiz-eymen/erdos50-lean4-proof/actions/workflows/ci.yml/badge.svg)](https://github.com/yagiz-eymen/erdos50-lean4-proof/actions/workflows/ci.yml)
 
-Standalone, zero-`sorry` Lean 4 / Mathlib formalization of structural and local-regularity results for **Erdős Problem #50** (the asymptotic distribution function $f(c)$ of $\varphi(n)/n$), matching `FormalConjectures/ErdosProblems/50.lean` verbatim.
+Formal Lean 4 (`v4.33.1`) verification suite for **Erdős Problem #50** ([erdosproblems.com/50](https://www.erdosproblems.com/50), matching the exact definitions in `google-deepmind/formal-conjectures` `FormalConjectures/ErdosProblems/50.lean`).
 
-## Proved Modules
+Every module compiles cleanly with `lake build` and passes strict integrity checks (**0 `sorry`**, **0 `admit`**, **0 `axiom`**, **0 `native_decide`**, no monolithic `import Mathlib`).
 
-- [`proofs/totient_nondiff.lean`](proofs/totient_nondiff.lean):
-  - Verbatim definitions `partialDensity`, `HasDensity`, `IsDistributionOfPhiRatio`.
-  - Structural properties: `dist_zero` (`f 0 = 0`), `dist_one` (`f 1 = 1`), `dist_mono` (`MonotoneOn f (Icc 0 1)`), `dist_mem_Icc`.
-  - Elementary odd-product primorial lower bound `primorial_totient_lower_bound` (no Mertens' theorem required):
-    $$\frac{1}{2\sqrt{2M + 1}} \le \frac{\varphi(W_M)}{W_M}.$$
-  - Quantitative left-increment lower bound `dist_left_increment_ge_at_totient`:
-    $$f(x) - f(x - h) \ge \frac{1}{4 m \sqrt{2 M + 1}} \qquad \left(x = \frac{\varphi(m)}{m},\; M = \max\!\left(m, \lceil 2x/h \rceil + 1\right)\right).$$
-  - **Dense Non-Differentiability Theorem (`erdos_50_not_deriv_at_totient_values`):** For every $m \ge 1$, $f$ has **no finite derivative** within $[0, 1]$ at $x = \varphi(m)/m$ (and in particular no positive derivative $f'(x) > 0$ anywhere on the dense set $\{\varphi(m)/m : m \ge 1\} \subseteq (0, 1]$).
-- [`proofs/deriv_at_zero.lean`](proofs/deriv_at_zero.lean):
-  - Elementary second-moment bound `sum_inv_totient_sq_le`: $\sum_{n=1}^N (n/\varphi(n))^2 \le \frac{5}{2} e^4 N$.
-  - Quadratic decay `dist_le_const_mul_sq`: $0 \le f(c) \le \frac{5}{2} e^4 c^2$ for all $c \in [0, 1]$.
-  - **Zero Derivative at $0$ (`erdos_50_hasDerivWithinAt_zero` & `erdos_50_no_pos_deriv_at_zero`):** `HasDerivWithinAt f 0 (Set.Icc 0 1) 0`, ruling out $f'(0) > 0$.
+## Verified Modules
 
-## Reproducible Build
+1. **`proofs/deriv_at_zero.lean`** — Quadratic decay & zero derivative at $x = 0$:
+   - `sum_inv_totient_sq_le`: $\sum_{n=1}^N (n/\varphi(n))^2 \le \frac{5}{2} e^4 N$
+   - `dist_le_const_mul_sq`: $f(c) \le \frac{5}{2} e^4 c^2$ for all $c \in [0, 1]$
+   - `erdos_50_hasDerivWithinAt_zero`: `HasDerivWithinAt f 0 (Set.Icc 0 1) 0`
+   - `erdos_50_no_pos_deriv_at_zero`: No positive derivative at $x = 0$
 
-```bash
-lake exe cache get && lake build
-```
+2. **`proofs/totient_nondiff.lean`** — Basic structure & dense totient non-differentiability:
+   - `dist_zero`, `dist_one`, `dist_mono`, `dist_mem_Icc`
+   - `primorial_totient_lower_bound`: $\varphi(W_M)/W_M \ge \frac{1}{2\sqrt{2M+1}}$
+   - `dist_left_increment_ge_primorial` & `dist_left_increment_ge_at_totient`
+   - `erdos_50_not_deriv_at_totient_values` & `erdos_50_not_deriv_at_one`: No finite derivative at any $x = \varphi(m)/m$ ($m \ge 1$)
+
+3. **`proofs/comeager_nondiff.lean`** — Uncountable dense $G_\delta$ (comeager) non-differentiability:
+   - `totient_values_dense_Ioo`: Density of $\{\varphi(m)/m\}$ in $(0, 1)$ with arbitrarily large $m$
+   - `erdos_50_not_deriv_of_well_approx`: No finite derivative if $0 < \varphi(m)/m - x \le 1/m^3$ infinitely often
+   - `erdos_50_comeager_not_deriv`: Non-differentiability holds on a dense $G_\delta$ (comeager) subset of $(0, 1)$
+
+4. **`proofs/strict_mono_and_atoms.lean`** — Strict monotonicity, $o(1/m^2)$ criterion & smooth fibers:
+   - `dist_strictMono`: `StrictMonoOn f (Set.Icc 0 1)`
+   - `erdos_50_not_deriv_of_liminf_zero`: Sharp $o(1/m^2)$ non-differentiability criterion
+   - `smooth_numbers_hasDensity_zero`: Every finite-prime-support ($S$-smooth) fiber has natural density $0$
+
+5. **`proofs/mertens_exponent.lean`** — Elementary Chebyshev–Mertens bound & exponent-1 theorem:
+   - `primorial_le_four_pow` (Erdős 1932): $\prod_{p \le n} p \le 4^n$
+   - `primorial_totient_mertens_lb`: $\varphi(W_M)/W_M \ge \frac{e^{-6}}{2(\lfloor\log_2 M\rfloor + 1)^6}$
+   - `dist_left_increment_mertens_lb`: Logarithmic left-increment lower bound
+   - `erdos_50_not_deriv_mertens_exponent`: Drops approximation exponent to **1** ($0 < \varphi(m)/m - x \le \frac{1}{m(\lfloor\log_2 m\rfloor + 2)^8}$)
+
+6. **`proofs/boundary_continuity.lean`** — Boundary continuity, logarithmic tail decay & mass bounds:
+   - `primorial_totient_upper_bound`: $\varphi(W_M)/W_M \le \frac{1}{1 + \frac{1}{2}\lfloor\log_2 M\rfloor}$
+   - `dist_ge_one_sub_primorial_ratio` & `dist_one_sub_le_inv_log`: Logarithmic tail decay at $x = 1$
+   - `dist_continuousWithinAt_one` & `dist_continuousWithinAt_zero`: Boundary continuity at $0$ and $1$
+   - `dist_ge_inv_of_totient`: $1/m \le f(\varphi(m)/m)$ for all $m \ge 1$
+
+## Open Conjecture Status
+The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem in analytic number theory. This repository formalizes unconditional, machine-checked building blocks without `sorry` or hidden assumptions.
