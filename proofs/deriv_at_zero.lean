@@ -147,6 +147,17 @@ private lemma sum_inv_sq_Icc_le (a b : ℕ) (ha : 1 ≤ a) :
     have hnn : (0 : ℝ) ≤ 1 / ((a + (b - a) : ℕ) : ℝ) := by positivity
     linarith
 
+private lemma one_le_prod_real {s : Finset ℕ} {f : ℕ → ℝ} (hf : ∀ p ∈ s, 1 ≤ f p) :
+    1 ≤ ∏ p ∈ s, f p := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha]
+    have ha1 := hf a (Finset.mem_insert_self a s)
+    have hs1 := ih fun p hp => hf p (Finset.mem_insert_of_mem hp)
+    nlinarith
+
 /-- Euler product bound: `∏_{p ≤ N prime} (1 + w(p) / p) ≤ (5 / 2) * exp 4`. -/
 private lemma euler_prod_le (N : ℕ) :
     ∏ p ∈ (Finset.Icc 1 N).filter Nat.Prime, (1 + primeWeight p / (p : ℝ)) ≤
@@ -171,16 +182,8 @@ private lemma euler_prod_le (N : ℕ) :
   have hle_ins : ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) ≤
       ∏ p ∈ insert 2 P3, (1 + primeWeight p / (p : ℝ)) := by
     rw [← Finset.prod_sdiff hsub]
-    have h1 : 1 ≤ ∏ p ∈ (insert 2 P3) \ P, (1 + primeWeight p / (p : ℝ)) := by
-      have hge1' : ∀ p ∈ (insert 2 P3) \ P, 1 ≤ 1 + primeWeight p / (p : ℝ) :=
-        fun p hp => hge1 p (Finset.mem_sdiff.mp hp).1
-      induction (insert 2 P3) \ P using Finset.induction_on with
-      | empty => simp
-      | @insert a s ha ih =>
-        rw [Finset.prod_insert ha]
-        have ha1 := hge1' a (Finset.mem_insert_self a s)
-        have hs1 := ih (fun p hp => hge1' p (Finset.mem_insert_of_mem hp))
-        nlinarith
+    have h1 : 1 ≤ ∏ p ∈ (insert 2 P3) \ P, (1 + primeWeight p / (p : ℝ)) :=
+      one_le_prod_real fun p hp => hge1 p (Finset.mem_sdiff.mp hp).1
     have h2 : 0 ≤ ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) :=
       Finset.prod_nonneg fun p hp => le_trans zero_le_one (hge1 p (hsub hp))
     nlinarith

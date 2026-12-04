@@ -3,6 +3,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Set.Card
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Order.Interval.Finset.Nat
@@ -699,7 +700,7 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
   have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hK_ge : M * M + 4 * W + 16 ≤ K := by
-    have : m * (M * M + 4 * W + 16) ≤ b - 1 := by omega
+    have : m * (M * M + 4 * W + 16) ≤ b - 1 := Nat.le_sub_of_add_le hb
     exact (Nat.le_div_iff_mul_le (by omega : 0 < m)).mpr (by linarith)
   have hb_pos : 0 < b := by omega
   have hb_posR : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb_pos
@@ -932,7 +933,7 @@ theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistribution
         have : m * ((b - 1) / m) ≤ b - 1 := Nat.mul_div_le (b - 1) m
         omega
       rw [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_filter, Finset.mem_range]
-      refine ⟨⟨hmk_lt_b, ?_⟩, fun hmem => hmem.2 ?_⟩
+      refine ⟨⟨hmk_lt_b, ?_⟩, fun hmem => absurd hmem.2 ?_⟩
       · simp only [A, Set.mem_setOf_eq]
         rw [Nat.totient_mul hcop_mk]
         have hφk_lt : (φ k : ℝ) < (k : ℝ) := by exact_mod_cast Nat.totient_lt k (by omega)
@@ -1104,7 +1105,10 @@ theorem erdos_50_not_deriv_at_totient_values {f : ℝ → ℝ} (hf : IsDistribut
         dsimp [h]
         have hsqrt1 : 0 < Real.sqrt (2 * (M : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
         have hsqrt2 : 0 < Real.sqrt (4 * ((k : ℝ) + 2) + 9) := Real.sqrt_pos.mpr (by positivity)
-        rw [div_div_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
+        have hrhs : (1 / (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1))) / (x / ((k : ℝ) + 2)) =
+            ((k : ℝ) + 2) / (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1) * x) := by
+          field_simp
+        rw [hrhs, div_le_div_iff₀ (by positivity) (by positivity)]
         have h1 : ((k : ℝ) + 2) * (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1) * x) ≤
             ((k : ℝ) + 2) * (4 * (m : ℝ) * x * Real.sqrt (4 * ((k : ℝ) + 2) + 9)) := by
           have : 4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1) * x ≤
