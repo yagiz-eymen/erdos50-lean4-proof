@@ -92,12 +92,13 @@ private lemma inv_totient_sq_eq_prod {n : ℕ} (hn : 1 ≤ n) :
   have hφ_pos : (0 : ℝ) < (φ n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr (by omega)
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hratio : (φ n : ℝ) / (n : ℝ) = ∏ p ∈ n.primeFactors, (((p : ℝ) - 1) / (p : ℝ)) := by
-    rw [Nat.totient_eq_mul_prod_factors n]
-    rw [Nat.cast_mul, mul_div_cancel_left₀ _ (ne_of_gt hn_pos)]
-    push_cast
+    have hR := congrArg ((↑) : ℚ → ℝ) (Nat.totient_eq_mul_prod_factors n)
+    rw [Rat.cast_natCast, Rat.cast_mul, Rat.cast_natCast, Rat.cast_prod] at hR
+    rw [hR, mul_div_cancel_left₀ _ (ne_of_gt hn_pos)]
     refine Finset.prod_congr rfl fun p hp => ?_
     have hp_prime := Nat.prime_of_mem_primeFactors hp
     have hp_ne : (p : ℝ) ≠ 0 := by exact_mod_cast hp_prime.ne_zero
+    push_cast
     field_simp
   have hinv : (n : ℝ) / (φ n : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ) / ((p : ℝ) - 1)) := by
     have h1 : (n : ℝ) / (φ n : ℝ) = ((φ n : ℝ) / (n : ℝ))⁻¹ := (inv_div _ _).symm
@@ -140,6 +141,7 @@ private lemma sum_inv_sq_Icc_le (a b : ℕ) (ha : 1 ≤ a) :
   by_cases hba : b ≤ a
   · rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]; positivity
   · have hbeq : b = a + (b - a) := by omega
+    rw [hbeq]
     rw [hbeq] at hle
     rw [htele (b - a)] at hle
     have hnn : (0 : ℝ) ≤ 1 / ((a + (b - a) : ℕ) : ℝ) := by positivity
@@ -167,8 +169,13 @@ private lemma euler_prod_le (N : ℕ) :
     have : 0 ≤ primeWeight p / (p : ℝ) := div_nonneg hw (Nat.cast_nonneg p)
     linarith
   have hle_ins : ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) ≤
-      ∏ p ∈ insert 2 P3, (1 + primeWeight p / (p : ℝ)) :=
-    Finset.prod_le_prod_of_subset_of_one_le' hsub (fun p hp _ => hge1 p hp)
+      ∏ p ∈ insert 2 P3, (1 + primeWeight p / (p : ℝ)) := by
+    rw [← Finset.prod_sdiff hsub]
+    have h1 : 1 ≤ ∏ p ∈ (insert 2 P3) \ P, (1 + primeWeight p / (p : ℝ)) :=
+      Finset.one_le_prod' fun p hp => hge1 p (Finset.mem_sdiff.mp hp).1
+    have h2 : 0 ≤ ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) :=
+      Finset.prod_nonneg fun p hp => le_trans zero_le_one (hge1 p (hsub hp))
+    nlinarith
   have h2_not : 2 ∉ P3 := by simp [P3]
   rw [Finset.prod_insert h2_not] at hle_ins
   have hval2 : 1 + primeWeight 2 / (2 : ℝ) = 5 / 2 := by
@@ -189,6 +196,8 @@ private lemma euler_prod_le (N : ℕ) :
       intro p hp
       have hp3 : 3 ≤ p := (Finset.mem_filter.mp hp).2
       have hpR : (3 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp3
+      have hp_pos : (0 : ℝ) < (p : ℝ) := by linarith
+      have hp1_pos : (0 : ℝ) < (p : ℝ) - 1 := by linarith
       have hcast : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by omega : 1 ≤ p), Nat.cast_one]
       rw [hcast]
       unfold primeWeight
@@ -196,20 +205,21 @@ private lemma euler_prod_le (N : ℕ) :
       nlinarith
     have h1 := Finset.sum_le_sum hterm
     rw [← Finset.mul_sum] at h1
+    let P3_img : Finset ℕ := P3.image (fun p : ℕ => p - 1)
     have himg : ∑ p ∈ P3, (1 : ℝ) / (((p - 1 : ℕ) : ℝ) ^ 2) =
-        ∑ j ∈ P3.image (fun p => p - 1), (1 : ℝ) / ((j : ℝ) ^ 2) := by
-      rw [Finset.sum_image]
-      intro a ha b hb hab
+        ∑ j ∈ P3_img, (1 : ℝ) / ((j : ℝ) ^ 2) := by
+      symm
+      refine Finset.sum_image fun a ha b hb hab => ?_
       have ha3 : 3 ≤ a := (Finset.mem_filter.mp ha).2
       have hb3 : 3 ≤ b := (Finset.mem_filter.mp hb).2
       omega
-    have himg_sub : P3.image (fun p => p - 1) ⊆ Finset.Icc 2 N := by
+    have himg_sub : P3_img ⊆ Finset.Icc 2 N := by
       intro j hj
       obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hj
       have hp3 : 3 ≤ p := (Finset.mem_filter.mp hp).2
       have hpN : p ≤ N := (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1).2
       exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    have hsum1 : ∑ j ∈ P3.image (fun p => p - 1), (1 : ℝ) / ((j : ℝ) ^ 2) ≤ 1 := by
+    have hsum1 : ∑ j ∈ P3_img, (1 : ℝ) / ((j : ℝ) ^ 2) ≤ 1 := by
       have h := Finset.sum_le_sum_of_subset_of_nonneg himg_sub (fun _ _ _ => by positivity)
       have h2 := sum_inv_sq_Icc_le 1 N le_rfl
       simpa using le_trans h h2
@@ -220,6 +230,17 @@ private lemma euler_prod_le (N : ℕ) :
     push_cast; exact hval2
   rw [h2_eq] at hle_ins
   linarith [mul_le_mul_of_nonneg_left hP3_le (by norm_num : (0 : ℝ) ≤ 5 / 2)]
+
+/-- Helper: `p` coprime to every element of `s` is coprime to `∏ q ∈ s, q`. -/
+private lemma nat_coprime_prod_right {p : ℕ} {s : Finset ℕ}
+    (h : ∀ q ∈ s, Nat.Coprime p q) : Nat.Coprime p (∏ q ∈ s, q) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert q s hq ih =>
+    rw [Finset.prod_insert hq]
+    exact (h q (Finset.mem_insert_self q s)).mul_right
+      (ih fun r hr => h r (Finset.mem_insert_of_mem hr))
 
 /-- Helper: product of distinct primes dividing `n` divides `n`. -/
 private lemma prod_primes_dvd {S : Finset ℕ} {n : ℕ}
@@ -234,7 +255,7 @@ private lemma prod_primes_dvd {S : Finset ℕ} {n : ℕ}
     have hsd := ih (fun q hq => hS q (Finset.mem_insert_of_mem hq))
                    (fun q hq => hdvd q (Finset.mem_insert_of_mem hq))
     have hcop : Nat.Coprime p (∏ q ∈ s, q) :=
-      Nat.Coprime.prod_right fun q hq =>
+      nat_coprime_prod_right fun q hq =>
         (Nat.coprime_primes hpp (hS q (Finset.mem_insert_of_mem hq))).mpr (fun h => hp (h ▸ hq))
     exact hcop.mul_dvd_of_dvd_of_dvd hpd hsd
 
@@ -253,7 +274,10 @@ theorem sum_inv_totient_sq_le (N : ℕ) :
       intro n hn
       have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
       have hnN : n ≤ N := (Finset.mem_Icc.mp hn).2
-      rw [inv_totient_sq_eq_prod hn1, Finset.prod_add]
+      have hcomm : ∏ p ∈ n.primeFactors, (1 + primeWeight p) =
+          ∏ p ∈ n.primeFactors, (primeWeight p + 1) :=
+        Finset.prod_congr rfl fun _ _ => add_comm _ _
+      rw [inv_totient_sq_eq_prod hn1, hcomm, Finset.prod_add]
       have hpf_sub : n.primeFactors ⊆ P := fun p hp => by
         have hqp := Nat.prime_of_mem_primeFactors hp
         have hpn := Nat.dvd_of_mem_primeFactors hp
@@ -291,6 +315,7 @@ theorem sum_inv_totient_sq_le (N : ℕ) :
     have hcard : ((Finset.Icc 1 N).filter (fun n => d ∣ n)).card ≤ N / d := by
       have hinj : Set.InjOn (fun n => n / d) ((Finset.Icc 1 N).filter (fun n => d ∣ n) : Set ℕ) := by
         intro a ha b hb hab
+        dsimp only at hab
         rw [← Nat.mul_div_cancel' (Finset.mem_filter.mp ha).2,
             ← Nat.mul_div_cancel' (Finset.mem_filter.mp hb).2, hab]
       have hsub : ((Finset.Icc 1 N).filter (fun n => d ∣ n)).image (fun n => n / d) ⊆ Finset.Icc 1 (N / d) := by
@@ -332,7 +357,10 @@ theorem sum_inv_totient_sq_le (N : ℕ) :
     rw [← Finset.sum_mul] at hle
     have hprod_eq : ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) =
         ∑ T ∈ P.powerset, ∏ p ∈ T, (primeWeight p / (p : ℝ)) := by
-      rw [Finset.prod_add]
+      have hcomm : ∏ p ∈ P, (1 + primeWeight p / (p : ℝ)) =
+          ∏ p ∈ P, (primeWeight p / (p : ℝ) + 1) :=
+        Finset.prod_congr rfl fun _ _ => add_comm _ _
+      rw [hcomm, Finset.prod_add]
       refine Finset.sum_congr rfl fun T _ => by simp
     rwa [← hprod_eq] at hle
   have heuler := euler_prod_le N
