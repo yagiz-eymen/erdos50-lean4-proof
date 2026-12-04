@@ -30,7 +30,7 @@ open scoped Nat
 
 /-- Harmonic series lower bound: `1 + k / 2 ≤ ∑_{n=1}^{2^k} 1 / n`. -/
 private lemma harmonic_sum_ge (k : ℕ) :
-    1 + (k : ℝ) / 2 ≤ ∑ n ∈ Finset.Icc 1 (2 ^ k), (1 : ℝ) / (n : ℝ) := by
+    1 + (k : ℝ) / 2 ≤ ∑ n ∈ Finset.Icc (1 : ℕ) (2 ^ k), (1 : ℝ) / (n : ℝ) := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -107,7 +107,9 @@ private lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀
       obtain ⟨p, hp, hpn⟩ := Nat.exists_prime_and_dvd hne1
       have hmem : p ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpn, by omega⟩
       exact Finset.notMem_empty p (hn'.2 hmem)
-    have h1 := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+    have h1 : ∑ n ∈ (Finset.Icc 1 X).filter (fun n => n.primeFactors ⊆ ∅), (1 : ℝ) / (n : ℝ) ≤
+        ∑ n ∈ ({1} : Finset ℕ), (1 : ℝ) / (n : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => by positivity)
     simpa using h1
   | @insert p s hp_not ih =>
     have hp_prime : p.Prime := hS p (Finset.mem_insert_self p s)
@@ -122,7 +124,7 @@ private lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀
       have h1 : a.factorization p = b.factorization p := congrArg Prod.fst hab
       have h2 : a / p ^ (a.factorization p) = b / p ^ (b.factorization p) := congrArg Prod.snd hab
       rw [← Nat.mul_div_cancel' (Nat.ordProj_dvd a p),
-          ← Nat.mul_div_cancel' (Nat.ordProj_dvd b p), h1, h2]
+          ← Nat.mul_div_cancel' (Nat.ordProj_dvd b p), h2, h1]
     have hg_sub : F_ins.image g ⊆ (Finset.range (X + 1)) ×ˢ F_s := by
       intro pair hpair
       obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hpair
@@ -136,6 +138,7 @@ private lemma smooth_harmonic_le_euler_prod (X : ℕ) (S : Finset ℕ) (hS : ∀
       have hm_eq : p ^ k * m = n := Nat.mul_div_cancel' hpk_dvd
       have hm_dvd : m ∣ n := ⟨p ^ k, by linarith⟩
       have hm_pos : 0 < m := by
+        have hn1 : 1 ≤ n := hnI.1
         by_contra h0
         have : m = 0 := by omega
         rw [this, mul_zero] at hm_eq
@@ -230,7 +233,14 @@ private lemma exists_tail_prime_prod_lt (P0 : ℕ) {ε : ℝ} (hε : 0 < ε) :
     have hsplit : P_all = P_lo ∪ P_hi := by
       ext p
       simp only [P_all, P_lo, P_hi, Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
-      omega
+      constructor
+      · rintro ⟨⟨h1, h2⟩, hp⟩
+        by_cases h : p ≤ P0
+        · exact Or.inl ⟨⟨h1, h⟩, hp⟩
+        · exact Or.inr ⟨⟨by omega, h2⟩, hp⟩
+      · rintro (⟨⟨h1, h2⟩, hp⟩ | ⟨⟨h1, h2⟩, hp⟩)
+        · exact ⟨⟨h1, by omega⟩, hp⟩
+        · exact ⟨⟨by omega, h2⟩, hp⟩
     have hdisj : Disjoint P_lo P_hi := by
       rw [Finset.disjoint_left]
       intro p hp1 hp2
@@ -290,11 +300,24 @@ private lemma prod_primes_totient_ratio' (S : Finset ℕ) (hS : ∀ p ∈ S, p.P
     rw [Nat.mem_primeFactors]
     constructor
     · rintro ⟨hq, hdvd, _⟩
-      obtain ⟨p, hpS, hqp⟩ := (hq.prime.dvd_finset_prod_iff _).mp hdvd
-      have hpp := hS p hpS
-      rcases hpp.eq_one_or_self_of_dvd q hqp with h1 | rfl
-      · exact absurd h1 hq.ne_one
-      · exact hpS
+      have hdvd_mem : ∀ (T : Finset ℕ), (∀ p ∈ T, p.Prime) → q ∣ ∏ p ∈ T, p → q ∈ T := by
+        intro T
+        classical
+        induction T using Finset.induction_on with
+        | empty =>
+          intro _ h1
+          simp only [Finset.prod_empty] at h1
+          exact absurd h1 hq.not_dvd_one
+        | @insert p t hp ih =>
+          intro hT hd
+          rw [Finset.prod_insert hp] at hd
+          rcases hq.dvd_mul.mp hd with hqp | hqt
+          · have hpp := hT p (Finset.mem_insert_self p t)
+            rcases hpp.eq_one_or_self_of_dvd q hqp with h1 | rfl
+            · exact absurd h1 hq.ne_one
+            · exact Finset.mem_insert_self q t
+          · exact Finset.mem_insert_of_mem (ih (fun r hr => hT r (Finset.mem_insert_of_mem hr)) hqt)
+      exact hdvd_mem S hS hdvd
     · intro hqS
       exact ⟨hS q hqS, Finset.dvd_prod_of_mem _ hqS, hpos.ne'⟩
   rw [hpf]
@@ -383,14 +406,13 @@ theorem totient_values_dense_Ioo {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b 
     have hfac := hP0_bound K hK_gt_P0
     have hfac_pos : 0 < 1 - 1 / (K : ℝ) := lt_trans (div_pos ha (lt_trans ha hab)) hfac
     have h1 : (a / b) * b < (1 - 1 / (K : ℝ)) *
-        ∏ p ∈ (Finset.Icc (P0 + 1) (K - 1)).filter Nat.Prime, (1 - 1 / (p : ℝ)) :=
-      mul_lt_mul' (le_of_lt hfac) hK1_ge (lt_trans ha hab) hfac_pos |> fun h => by
-        have hstep1 : (a / b) * b < (1 - 1 / (K : ℝ)) * b :=
-          mul_lt_mul_of_pos_right hfac (lt_trans ha hab)
-        have hstep2 : (1 - 1 / (K : ℝ)) * b ≤
-            (1 - 1 / (K : ℝ)) * ∏ p ∈ (Finset.Icc (P0 + 1) (K - 1)).filter Nat.Prime, (1 - 1 / (p : ℝ)) :=
-          mul_le_mul_of_nonneg_left hK1_ge (le_of_lt hfac_pos)
-        linarith
+        ∏ p ∈ (Finset.Icc (P0 + 1) (K - 1)).filter Nat.Prime, (1 - 1 / (p : ℝ)) := by
+      have hstep1 : (a / b) * b < (1 - 1 / (K : ℝ)) * b :=
+        mul_lt_mul_of_pos_right hfac (lt_trans ha hab)
+      have hstep2 : (1 - 1 / (K : ℝ)) * b ≤
+          (1 - 1 / (K : ℝ)) * ∏ p ∈ (Finset.Icc (P0 + 1) (K - 1)).filter Nat.Prime, (1 - 1 / (p : ℝ)) :=
+        mul_le_mul_of_nonneg_left hK1_ge (le_of_lt hfac_pos)
+      linarith
     have hab_eq : (a / b) * b = a := div_mul_cancel₀ a (ne_of_gt (lt_trans ha hab))
     linarith
   -- Let `m0 = ∏_{p ∈ (P0, K] prime} p`, then scale by `K^N` so `m = K^N * m0 ≥ N` with same `φ(m)/m`.
@@ -455,6 +477,8 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
   have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   set xm : ℝ := (φ m : ℝ) / (m : ℝ)
   set δ : ℝ := xm - x
+  have hδ_pos' : 0 < δ := hδ_pos
+  have hδ_le' : δ ≤ 1 / ((m : ℝ) ^ 3) := hδ_le
   have hxm_le1 : xm ≤ 1 := by
     dsimp [xm]
     rw [div_le_one hm_pos]
@@ -472,7 +496,7 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
       rw [div_lt_iff₀ (by positivity)]
       rw [div_lt_iff₀ hr_pos] at hm_gt
       nlinarith
-    linarith
+    linarith [hδ_le']
   have hδ_lt_η : δ < η := lt_of_lt_of_le hδ_lt_r (min_le_left _ _)
   have hδ_lt_x2 : δ < x / 2 := lt_of_lt_of_le hδ_lt_r (le_trans (min_le_right _ _) (min_le_left _ _))
   have hδ_lt_1x : δ < 1 - x := lt_of_lt_of_le hδ_lt_r (le_trans (min_le_right _ _) (min_le_right _ _))
@@ -500,17 +524,18 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
   have hdiff_upper : f xm - f (xm - 2 * δ) < 2 * B * δ := by
     have h1 : xm = x + δ := by dsimp [δ]; ring
     have h2 : xm - 2 * δ = x - δ := by dsimp [δ]; ring
-    rw [h1, h2]
+    rw [h2, h1]
     linarith
   -- Lower bound `f xm - f (xm - 2 * δ) ≥ 1 / (4 * m * √(2 * M + 1))` from `dist_left_increment_ge_at_totient`.
   have hinc := dist_left_increment_ge_at_totient hf (by omega : 1 ≤ m)
     (by linarith : 0 < 2 * δ) (by dsimp [δ]; linarith : 2 * δ < xm)
   set M : ℕ := max m (Nat.ceil (2 * xm / (2 * δ)) + 1)
+  have hδ_lt_1 : δ < 1 := by linarith
+  have h1_lt_inv : 1 < 1 / δ := by rw [lt_div_iff₀ hδ_pos']; linarith
   have hM_le : (M : ℝ) ≤ 3 / δ := by
-    have hδ_lt_1 : δ < 1 := by linarith
     have hm_le_inv : (m : ℝ) ≤ 1 / δ := by
-      rw [le_div_iff₀ hδ_pos]
-      have h1 : (m : ℝ) * δ ≤ (m : ℝ) * (1 / ((m : ℝ) ^ 3)) := mul_le_mul_of_nonneg_left hδ_le (le_of_lt hm_pos)
+      rw [le_div_iff₀ hδ_pos']
+      have h1 : (m : ℝ) * δ ≤ (m : ℝ) * (1 / ((m : ℝ) ^ 3)) := mul_le_mul_of_nonneg_left hδ_le' (le_of_lt hm_pos)
       have h2 : (m : ℝ) * (1 / ((m : ℝ) ^ 3)) ≤ 1 := by
         have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by omega : 1 ≤ m)
         rw [mul_one_div, div_le_one (by positivity)]
@@ -518,26 +543,27 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
       linarith
     have hceil_lt : (Nat.ceil (2 * xm / (2 * δ)) : ℝ) < 1 / δ + 1 := by
       have hratio_le : 2 * xm / (2 * δ) ≤ 1 / δ := by
-        rw [div_le_div_iff₀ (by positivity) hδ_pos]
+        rw [div_le_div_iff₀ (by positivity) hδ_pos']
         nlinarith
       have hclt := Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * xm / (2 * δ))
       linarith
     have hM_R : (M : ℝ) = max (m : ℝ) ((Nat.ceil (2 * xm / (2 * δ)) : ℝ) + 1) := by
       dsimp [M]; push_cast; rfl
     rw [hM_R]
-    refine max_le (by linarith [div_pos one_pos hδ_pos]) ?_
-    have h1_lt : 1 < 1 / δ := by rw [lt_div_iff₀ hδ_pos]; linarith
+    have h3 : 3 / δ = 1 / δ + 2 * (1 / δ) := by ring
+    refine max_le (by linarith [div_pos one_pos hδ_pos']) ?_
     linarith
   have hsqrt_le : Real.sqrt (2 * (M : ℝ) + 1) ≤ 3 / Real.sqrt δ := by
     have h1 : 2 * (M : ℝ) + 1 ≤ 9 / δ := by
-      have h1_lt : 1 < 1 / δ := by rw [lt_div_iff₀ hδ_pos]; linarith
+      have h9 : 9 / δ = 6 / δ + 3 * (1 / δ) := by ring
+      have h6 : 2 * (3 / δ) = 6 / δ := by ring
       linarith
     calc Real.sqrt (2 * (M : ℝ) + 1)
         ≤ Real.sqrt (9 / δ) := Real.sqrt_le_sqrt h1
       _ = Real.sqrt 9 / Real.sqrt δ := Real.sqrt_div (by norm_num) _
       _ = 3 / Real.sqrt δ := by
           rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hsqrtδ_pos : 0 < Real.sqrt δ := Real.sqrt_pos.mpr hδ_pos
+  have hsqrtδ_pos : 0 < Real.sqrt δ := Real.sqrt_pos.mpr hδ_pos'
   have hlb : Real.sqrt δ / (12 * (m : ℝ)) ≤ 1 / (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1)) := by
     have hsq_pos : 0 < Real.sqrt (2 * (M : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -552,7 +578,7 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
     rw [div_lt_iff₀ (by positivity)] at hchain
     linarith
   have hstep2 : 1 < 24 * B * (m : ℝ) * Real.sqrt δ := by
-    have hδ_eq : δ = Real.sqrt δ * Real.sqrt δ := (Real.mul_self_sqrt (le_of_lt hδ_pos)).symm
+    have hδ_eq : δ = Real.sqrt δ * Real.sqrt δ := (Real.mul_self_sqrt (le_of_lt hδ_pos')).symm
     have h1 : 1 * Real.sqrt δ < (24 * B * (m : ℝ) * Real.sqrt δ) * Real.sqrt δ := by
       calc 1 * Real.sqrt δ = Real.sqrt δ := one_mul _
         _ < 24 * B * (m : ℝ) * δ := hstep1
@@ -562,16 +588,16 @@ theorem erdos_50_not_deriv_of_well_approx {f : ℝ → ℝ} (hf : IsDistribution
     have h1 := mul_self_lt_mul_self zero_le_one hstep2
     have h2 : (24 * B * (m : ℝ) * Real.sqrt δ) * (24 * B * (m : ℝ) * Real.sqrt δ) =
         (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ := by
-      have : Real.sqrt δ * Real.sqrt δ = δ := Real.mul_self_sqrt (le_of_lt hδ_pos)
+      have : Real.sqrt δ * Real.sqrt δ = δ := Real.mul_self_sqrt (le_of_lt hδ_pos')
       calc (24 * B * (m : ℝ) * Real.sqrt δ) * (24 * B * (m : ℝ) * Real.sqrt δ)
           = (24 * B) ^ 2 * (m : ℝ) ^ 2 * (Real.sqrt δ * Real.sqrt δ) := by ring
         _ = (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ := by rw [this]
     linarith
   have hcontr : (m : ℝ) < (24 * B) ^ 2 := by
     have h1 : (24 * B) ^ 2 * (m : ℝ) ^ 2 * δ ≤ (24 * B) ^ 2 * (m : ℝ) ^ 2 * (1 / ((m : ℝ) ^ 3)) :=
-      mul_le_mul_of_nonneg_left hδ_le (by positivity)
+      mul_le_mul_of_nonneg_left hδ_le' (by positivity)
     have h2 : (24 * B) ^ 2 * (m : ℝ) ^ 2 * (1 / ((m : ℝ) ^ 3)) = (24 * B) ^ 2 / (m : ℝ) := by
-      field_simp
+      field_simp; ring
     have h3 : 1 < (24 * B) ^ 2 / (m : ℝ) := by linarith
     rwa [lt_div_iff₀ hm_pos, one_mul] at h3
   have hm_ge_B : (24 * B) ^ 2 < (m : ℝ) := by
@@ -604,9 +630,11 @@ theorem erdos_50_comeager_not_deriv {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     set xm := (φ m : ℝ) / (m : ℝ)
     set lo := max a (xm - 1 / ((m : ℝ) ^ 3))
     have hlo_lt : lo < xm := max_lt hma (by have : (0 : ℝ) < 1 / ((m : ℝ) ^ 3) := by positivity; linarith)
-    refine ⟨(lo + xm) / 2, ⟨by linarith [le_max_left a (xm - 1 / ((m : ℝ) ^ 3))], by linarith⟩, ?_⟩
-    exact Set.mem_iUnion.mpr ⟨m, Set.mem_iUnion.mpr ⟨hmN',
-      ⟨by linarith [le_max_right a (xm - 1 / ((m : ℝ) ^ 3))], by linarith⟩⟩⟩
+    have hlo_ge_a : a ≤ lo := le_max_left _ _
+    have hlo_ge_xm : xm - 1 / ((m : ℝ) ^ 3) ≤ lo := le_max_right _ _
+    refine ⟨(lo + xm) / 2, ⟨by linarith, by linarith⟩, ?_⟩
+    dsimp only [U]
+    exact Set.mem_iUnion.mpr ⟨m, Set.mem_iUnion.mpr ⟨hmN', ⟨by linarith, by linarith⟩⟩⟩
   · intro x hx
     have hx_Ioo := hx.1
     have hx_inter := hx.2
