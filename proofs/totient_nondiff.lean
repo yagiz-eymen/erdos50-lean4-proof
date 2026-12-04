@@ -856,15 +856,16 @@ private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
 
 /-! ## 6. Main Theorem: Non-Differentiability at Every Totient Value `φ(m) / m` -/
 
-/-- Quantitative left-increment lower bound at any totient value `x = φ(m) / m` (`m ≥ 1`):
+/-- Primorial-density left-increment lower bound at any totient value `x = φ(m) / m` (`m ≥ 1`):
 for every `0 < h < x` and `M = max m (Nat.ceil (2 * x / h) + 1)`,
-`f x - f (x - h) ≥ 1 / (4 * m * √(2 * M + 1))`. -/
-theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
+`f x - f (x - h) ≥ φ(W_M) / (2 * m * W_M)` where `W_M = primorialUpTo M`. -/
+theorem dist_left_increment_ge_primorial {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
     {m : ℕ} (hm : 1 ≤ m) {h : ℝ} (hh0 : 0 < h) (hhx : h < (φ m : ℝ) / (m : ℝ)) :
     let x : ℝ := (φ m : ℝ) / (m : ℝ)
     let M : ℕ := max m (Nat.ceil (2 * x / h) + 1)
-    1 / (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1)) ≤ f x - f (x - h) := by
-  intro x M
+    let W : ℕ := primorialUpTo M
+    (φ W : ℝ) / (2 * (m : ℝ) * (W : ℝ)) ≤ f x - f (x - h) := by
+  intro x M W
   have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   have hφm_pos : 0 < φ m := Nat.totient_pos.mpr (by omega)
   have hx_pos : 0 < x := by dsimp [x]; positivity
@@ -886,7 +887,6 @@ theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistribution
     have h2 : (Nat.ceil (2 * x / h) : ℝ) ≤ (M : ℝ) := by
       exact_mod_cast (le_trans (Nat.le_succ _) (le_max_right m _))
     linarith
-  set W : ℕ := primorialUpTo M
   set A : Set ℕ := {n : ℕ | (φ n : ℝ) < x * n}
   set B : Set ℕ := {n : ℕ | (φ n : ℝ) < (x - h) * n}
   have hBA : B ⊆ A := fun n hn => by
@@ -1010,9 +1010,20 @@ theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistribution
          (x / h) * (((W : ℝ) + 2) / Real.sqrt ((b : ℝ) / (m : ℝ) - 1))))
       atTop (𝓝 ((φ W : ℝ) / (2 * (m : ℝ) * (W : ℝ)))) := by
     simpa using tendsto_const_nhds.sub (herr1.add herr2)
-  have hmain : (φ W : ℝ) / (2 * (m : ℝ) * (W : ℝ)) ≤ f x - f (x - h) :=
-    le_of_tendsto_of_tendsto hlhs_tend hdiff_tend hlow
-  -- Apply `primorial_totient_lower_bound M`.
+  exact le_of_tendsto_of_tendsto hlhs_tend hdiff_tend hlow
+
+/-- Quantitative left-increment lower bound at any totient value `x = φ(m) / m` (`m ≥ 1`):
+for every `0 < h < x` and `M = max m (Nat.ceil (2 * x / h) + 1)`,
+`f x - f (x - h) ≥ 1 / (4 * m * √(2 * M + 1))`. -/
+theorem dist_left_increment_ge_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
+    {m : ℕ} (hm : 1 ≤ m) {h : ℝ} (hh0 : 0 < h) (hhx : h < (φ m : ℝ) / (m : ℝ)) :
+    let x : ℝ := (φ m : ℝ) / (m : ℝ)
+    let M : ℕ := max m (Nat.ceil (2 * x / h) + 1)
+    1 / (4 * (m : ℝ) * Real.sqrt (2 * (M : ℝ) + 1)) ≤ f x - f (x - h) := by
+  intro x M
+  have hmain := dist_left_increment_ge_primorial hf hm hh0 hhx
+  dsimp only at hmain
+  set W : ℕ := primorialUpTo M
   have hprim := primorial_totient_lower_bound M
   have hdiv2m : (1 / (2 * Real.sqrt (2 * (M : ℝ) + 1))) / (2 * (m : ℝ)) ≤
       ((φ W : ℝ) / (W : ℝ)) / (2 * (m : ℝ)) :=
