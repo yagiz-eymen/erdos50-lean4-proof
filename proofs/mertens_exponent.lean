@@ -74,6 +74,17 @@ private lemma choose_two_mul_add_one_le (k : ℕ) : Nat.choose (2 * k + 1) k ≤
     norm_num
   omega
 
+private lemma prime_not_dvd_factorial {p n : ℕ} (hp : p.Prime) (h : n < p) : ¬ p ∣ n ! := by
+  induction n with
+  | zero => exact hp.not_dvd_one
+  | succ n ih =>
+    rw [Nat.factorial_succ]
+    intro hdvd
+    rcases hp.dvd_mul.mp hdvd with h1 | h2
+    · have : p ≤ n + 1 := Nat.le_of_dvd (by omega) h1
+      omega
+    · exact ih (by omega) h2
+
 /-- **Erdős (1932) Elementary Primorial Bound**: `primorialUpTo n ≤ 4 ^ n` for all `n : ℕ`. -/
 theorem primorial_le_four_pow (n : ℕ) : primorialUpTo n ≤ 4 ^ n := by
   induction n using Nat.strong_induction_on with
@@ -137,10 +148,8 @@ theorem primorial_le_four_pow (n : ℕ) : primorialUpTo n ≤ 4 ^ n := by
           rw [hsub] at hfact
           have hp_dvd_top : p ∣ (2 * k + 1) ! := Nat.dvd_factorial hpp.pos hpI.2
           rw [← hfact] at hp_dvd_top
-          have hp_not_k : ¬ p ∣ k ! := by
-            rw [hpp.dvd_factorial]; omega
-          have hp_not_k1 : ¬ p ∣ (k + 1) ! := by
-            rw [hpp.dvd_factorial]; omega
+          have hp_not_k : ¬ p ∣ k ! := prime_not_dvd_factorial hpp (by omega)
+          have hp_not_k1 : ¬ p ∣ (k + 1) ! := prime_not_dvd_factorial hpp (by omega)
           rcases hpp.dvd_mul.mp hp_dvd_top with h1 | h2
           · rcases hpp.dvd_mul.mp h1 with hc | hk'
             · exact hc
