@@ -14,6 +14,10 @@ Standalone, zero-`sorry` Lean 4 / Mathlib formalization of structural and local-
   - Quantitative left-increment lower bound `dist_left_increment_ge_at_totient`:
     $$f(x) - f(x - h) \ge \frac{1}{4 m \sqrt{2 M + 1}} \qquad \left(x = \frac{\varphi(m)}{m},\; M = \max\!\left(m, \lceil 2x/h \rceil + 1\right)\right).$$
   - **Dense Non-Differentiability Theorem (`erdos_50_not_deriv_at_totient_values`):** For every $m \ge 1$, $f$ has **no finite derivative** within $[0, 1]$ at $x = \varphi(m)/m$ (and in particular no positive derivative $f'(x) > 0$ anywhere on the dense set $\{\varphi(m)/m : m \ge 1\} \subseteq (0, 1]$).
+- [`proofs/deriv_at_zero.lean`](proofs/deriv_at_zero.lean):
+  - Elementary second-moment bound `sum_inv_totient_sq_le`: $\sum_{n=1}^N (n/\varphi(n))^2 \le \frac{5}{2} e^4 N$.
+  - Quadratic decay `dist_le_const_mul_sq`: $0 \le f(c) \le \frac{5}{2} e^4 c^2$ for all $c \in [0, 1]$.
+  - **Zero Derivative at $0$ (`erdos_50_hasDerivWithinAt_zero` & `erdos_50_no_pos_deriv_at_zero`):** `HasDerivWithinAt f 0 (Set.Icc 0 1) 0`, ruling out $f'(0) > 0$.
 
 ## Reproducible Build
 
