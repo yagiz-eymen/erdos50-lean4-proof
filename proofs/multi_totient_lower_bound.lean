@@ -208,7 +208,10 @@ theorem dist_left_increment_multi_totient_primorial {f : ℝ → ℝ} (hf : IsDi
     -- Sum of `(Goodm m).card / b` is at most `partialDensity A b - partialDensity B b`.
     have hsum_card : (∑ m ∈ T, ((Goodm m).card : ℝ) / (b : ℝ)) ≤
         partialDensity A Set.univ b - partialDensity B Set.univ b := by
-      rw [partialDensity_univ_eq, partialDensity_univ_eq, ← sub_div, ← Finset.sum_div]
+      have hsum_div : ∑ m ∈ T, ((Goodm m).card : ℝ) / (b : ℝ) =
+          (∑ m ∈ T, ((Goodm m).card : ℝ)) / (b : ℝ) := by
+        simp only [div_eq_mul_inv, ← Finset.sum_mul]
+      rw [partialDensity_univ_eq, partialDensity_univ_eq, ← sub_div, hsum_div]
       apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg b)
       have hA_eq : (A ∩ Set.Iio b).ncard = FA.card := by
         have h : A ∩ Set.Iio b = (FA : Set ℕ) := by

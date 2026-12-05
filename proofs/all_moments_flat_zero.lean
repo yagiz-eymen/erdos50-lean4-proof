@@ -189,7 +189,7 @@ private lemma euler_prod_pow_le (k N : ℕ) :
       linarith
     · rw [add_comm]; exact Real.add_one_le_exp _
   have hsum_le : ∑ p ∈ P3, primeWeightPow k p / (p : ℝ) ≤ (2 : ℝ) ^ k := by
-    have h1 := Finset.sum_le_sum fun p hp => primeWeightPow_div_p_le (k := k) (Finset.mem_filter.mp hp).2
+    have h1 := Finset.sum_le_sum (s := P3) fun p hp => primeWeightPow_div_p_le (k := k) (Finset.mem_filter.mp hp).2
     rw [← Finset.mul_sum] at h1
     let P3_img : Finset ℕ := P3.image (fun p : ℕ => p - 1)
     have himg : ∑ p ∈ P3, (1 : ℝ) / (((p - 1 : ℕ) : ℝ) ^ 2) =

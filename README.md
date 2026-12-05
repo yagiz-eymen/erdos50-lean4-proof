@@ -42,5 +42,15 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
    - `dist_continuousWithinAt_one` & `dist_continuousWithinAt_zero`: Boundary continuity at $0$ and $1$
    - `dist_ge_inv_of_totient`: $1/m \le f(\varphi(m)/m)$ for all $m \ge 1$
 
+7. **`proofs/multi_totient_lower_bound.lean`** — Multi-totient collective mass lower bound (past single-totient barrier):
+   - `smooth_coprime_mul_eq_iff`: Unique separation of $M$-smooth part and $W_M$-coprime part
+   - `dist_left_increment_multi_totient_primorial` & `dist_left_increment_multi_totient_mertens`: Collective harmonic-weight lower bound over any finite set $T$ of $M$-smooth totients in $(x - h/2, x]$
+   - `erdos_50_not_deriv_of_collective_mass`: Non-differentiability whenever collective harmonic weight beats $h(\lfloor\log_2 M\rfloor + 1)^6$
+
+8. **`proofs/all_moments_flat_zero.lean`** — All positive integer moments & infinite flatness at $x = 0$:
+   - `sum_inv_totient_pow_le`: $\sum_{n=1}^N (n/\varphi(n))^k \le 2^k e^{2^k} N$ for every $k \in \mathbb{N}$
+   - `dist_le_const_mul_pow`: $f(c) \le 2^k e^{2^k} c^k$ for every $k \in \mathbb{N}$
+   - `dist_superpoly_decay_at_zero`: $\lim_{c \to 0^+} f(c)/c^k = 0$ for every $k \in \mathbb{N}$
+
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem in analytic number theory. This repository formalizes unconditional, machine-checked building blocks without `sorry` or hidden assumptions.
