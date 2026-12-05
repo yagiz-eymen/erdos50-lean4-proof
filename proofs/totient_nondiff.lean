@@ -682,7 +682,7 @@ private lemma card_bad_upper_bound {M K : ℕ} {x h : ℝ}
   linarith
 
 /-- Lower bound on `(G \ Bad).card` divided by `b`, expressed cleanly in terms of `b / m - 1`. -/
-private lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
+lemma good_card_div_b_lower_bound {m M b : ℕ} {x h : ℝ}
     (hm : 1 ≤ m) (hM2 : 2 ≤ M) (hx_pos : 0 < x) (hh_pos : 0 < h)
     (hM_ge_ratio : 2 * x / h ≤ (M : ℝ))
     (hb : m * (M * M + 4 * primorialUpTo M + 16) + 1 ≤ b) :
