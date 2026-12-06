@@ -208,7 +208,7 @@ theorem dist_le_iff_lt {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f) {c : 
     · left
       have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
       have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
-      rcases lt_or_eq_of_le hn with hlt | heq
+      rcases lt_or_eq_of_le (Set.mem_setOf_eq.mp hn) with hlt | heq
       · left; exact hlt
       · right; exact ⟨hn1, (div_eq_iff hn_pos.ne').mpr heq⟩
   have h_lower : ∀ b : ℕ, partialDensity S_lt Set.univ b ≤ partialDensity S_le Set.univ b := fun b => by

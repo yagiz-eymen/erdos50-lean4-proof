@@ -77,11 +77,10 @@ theorem sum_inv_sq_Icc_le (M N : ℕ) (hM : 1 ≤ M) :
     have hk1_pos : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k - 1)
     have hk_eq : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
       rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-    rw [hk_eq, one_div, one_div, one_div]
-    have hsub : ((k : ℝ) - 1)⁻¹ - (k : ℝ)⁻¹ = 1 / (((k : ℝ) - 1) * (k : ℝ)) := by
-      field_simp; ring
-    rw [hsub, one_div]
-    rw [inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [hk_eq]
+    have hk_sub_pos : (0 : ℝ) < (k : ℝ) - 1 := by linarith
+    rw [le_sub_iff_add_le, div_add_div _ _ (by positivity) hk_pos.ne',
+      div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
   have hsum_le : ∑ k ∈ Finset.Icc (M + 1) N, (1 : ℝ) / (k : ℝ) ^ 2 ≤
       ∑ k ∈ Finset.Icc (M + 1) N, (1 / ((k - 1 : ℕ) : ℝ) - 1 / (k : ℝ)) :=
@@ -151,7 +150,7 @@ theorem sum_one_sub_coprime_totient_le {M N : ℕ} (hM : 1 ≤ M) :
     refine Finset.sum_le_sum fun n hn => ?_
     rw [← Finset.sum_filter]
     have hsub' : n.primeFactors ⊆ P.filter (fun p => p ∣ n) := fun p hp =>
-      Finset.mem_filter.mpr ⟨hsub_pf n hn p hp, Nat.dvd_of_mem_primeFactors hp⟩
+      Finset.mem_filter.mpr ⟨hsub_pf n hn hp, Nat.dvd_of_mem_primeFactors hp⟩
     exact Finset.sum_le_sum_of_subset_of_nonneg hsub' (fun _ _ _ => by positivity)
   have hswap : ∑ n ∈ S, ∑ p ∈ P, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) =
       ∑ p ∈ P, ∑ n ∈ S, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) := Finset.sum_comm
@@ -239,6 +238,7 @@ private lemma card_coprime_Icc_ge' (K W : ℕ) (hW : 0 < W) :
     exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hval_ge1, hval_leK⟩, hcop_val⟩
   have hdisj : Set.PairwiseDisjoint (Finset.range q : Set ℕ) blk := by
     intro b₁ _ b₂ _ hne
+    dsimp [Function.onFun]
     rw [Finset.disjoint_left]
     intro k hk₁ hk₂
     rcases Finset.mem_image.mp hk₁ with ⟨r₁, hr₁, rfl⟩
@@ -262,6 +262,7 @@ private lemma card_coprime_Icc_ge' (K W : ℕ) (hW : 0 < W) :
     · intro r₁ hr₁ r₂ hr₂ heq
       have hr₁_lt : r₁ < W := Finset.mem_range.mp (Finset.mem_filter.mp hr₁).1
       have hr₂_lt : r₂ < W := Finset.mem_range.mp (Finset.mem_filter.mp hr₂).1
+      dsimp only at heq
       split_ifs at heq with h1 h2
       · omega
       · exfalso; have : W = r₂ := by omega; omega
@@ -452,10 +453,25 @@ private lemma pow6_le_2048_mul_two_pow (t : ℕ) : t ^ 6 ≤ 2048 * 2 ^ t := by
     · rcases (by omega : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 ∨ t = 8) with
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
     · have ht9 : 9 ≤ t := by omega
-      have h1 : 15 * t ^ 4 ≤ 2 * t ^ 5 := by nlinarith
-      have h2 : 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1 ≤ t ^ 5 := by nlinarith
+      have h1 : 15 * t ^ 4 ≤ 2 * t ^ 5 := by
+        have : 15 ≤ 2 * t := by omega
+        calc 15 * t ^ 4 ≤ (2 * t) * t ^ 4 := Nat.mul_le_mul_right _ this
+          _ = 2 * t ^ 5 := by ring
+      have h2 : 20 * t ^ 3 ≤ t ^ 5 := by
+        have : 20 ≤ t ^ 2 := by nlinarith
+        calc 20 * t ^ 3 ≤ t ^ 2 * t ^ 3 := Nat.mul_le_mul_right _ this
+          _ = t ^ 5 := by ring
+      have h3 : 15 * t ^ 2 + 6 * t + 1 ≤ t ^ 5 := by
+        have ha : 15 * t ^ 2 + 6 * t + 1 ≤ 20 * t ^ 2 := by nlinarith
+        have hb : 20 ≤ t ^ 3 := by nlinarith
+        have hc : 20 * t ^ 2 ≤ t ^ 5 := by
+          calc 20 * t ^ 2 ≤ t ^ 3 * t ^ 2 := Nat.mul_le_mul_right _ hb
+            _ = t ^ 5 := by ring
+        omega
       have hstep : (t + 1) ^ 6 ≤ 2 * t ^ 6 := by
-        have ht6 : 9 * t ^ 5 ≤ t ^ 6 := by nlinarith
+        have ht6 : 9 * t ^ 5 ≤ t ^ 6 := by
+          calc 9 * t ^ 5 ≤ t * t ^ 5 := Nat.mul_le_mul_right _ ht9
+            _ = t ^ 6 := by ring
         linarith [show (t + 1) ^ 6 = t ^ 6 + 6 * t ^ 5 + 15 * t ^ 4 + 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1 by ring]
       calc (t + 1) ^ 6 ≤ 2 * t ^ 6 := hstep
         _ ≤ 2 * (2048 * 2 ^ t) := Nat.mul_le_mul_left 2 ih
@@ -513,7 +529,8 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
         exact le_trans hnum (Nat.mul_le_mul_left _ hK2)
       have hlin : 64 * (64 * (2048 * K)) ≤ 2 ^ 59 * K := by
         have hnum : 64 * (64 * 2048) ≤ 2 ^ 59 := by norm_num
-        exact le_trans (by ring_nf; exact Nat.mul_le_mul_right K hnum) (le_refl _)
+        calc 64 * (64 * (2048 * K)) = (64 * (64 * 2048)) * K := by ring
+          _ ≤ 2 ^ 59 * K := Nat.mul_le_mul_right K hnum
       calc 64 * (78 ^ 6 + 64 * (2048 * K)) = 64 * 78 ^ 6 + 64 * (64 * (2048 * K)) := by ring
         _ ≤ 2 ^ 59 * K + 2 ^ 59 * K := Nat.add_le_add h78 hlin
         _ = 2 ^ 60 * K := by ring
@@ -548,13 +565,16 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     exact (div_le_iff₀ hh_pos).mp h1
   have hcond : 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (M : ℝ) * h := by
     have hpow6R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (2 : ℝ) ^ 60 * (K : ℝ) := by exact_mod_cast hpow6_bound
-    have hM_eq : (M : ℝ) = (2 : ℝ) ^ 75 * (K : ℝ) ^ 2 := by push_cast [M, C75]; ring
-    have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (2 : ℝ) ^ 75 := by norm_num
+    have hM_eq : (M : ℝ) = (C75 : ℝ) * (K : ℝ) ^ 2 := by push_cast [M]; ring
+    have hC75_eq : (C75 : ℝ) = (2 : ℝ) ^ 75 := by push_cast [C75]; rfl
+    have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (C75 : ℝ) := by
+      rw [hC75_eq, show (4 : ℝ) * 4096 = (2 : ℝ) ^ 14 by norm_num, ← pow_add]
+      exact pow_le_pow_right₀ (by norm_num) (by omega)
     calc 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6
         ≤ 4 * 4096 * ((2 : ℝ) ^ 60 * (K : ℝ)) := by gcongr
       _ = (4 * 4096 * (2 : ℝ) ^ 60) * (K : ℝ) := by ring
-      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) := mul_le_mul_of_nonneg_right hcoef (by positivity)
-      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) * ((K : ℝ) * h) :=
+      _ ≤ (C75 : ℝ) * (K : ℝ) := mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ ≤ (C75 : ℝ) * (K : ℝ) * ((K : ℝ) * h) :=
           le_mul_of_one_le_right (by positivity) hKh
       _ = (M : ℝ) * h := by rw [hM_eq]; ring
   have hbase := dist_one_sub_ge_mertens_of_large hf hM2 hh_pos (by linarith) hcond
