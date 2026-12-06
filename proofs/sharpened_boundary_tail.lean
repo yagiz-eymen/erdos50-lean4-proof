@@ -308,8 +308,10 @@ theorem dist_one_sub_ge_inv_log_sq {f : ℝ → ℝ} (hf : IsDistributionOfPhiRa
     have h4 : (Nat.log 2 K) ^ 2 ≤ 2 * 2 ^ (Nat.log 2 K) := sq_le_two_mul_two_pow _
     have h5 : 2 ^ (Nat.log 2 K) ≤ K := Nat.pow_log_le_self 2 (by omega)
     have h6 : 2 * (33 ^ 2 + 4 * (2 * K)) ≤ 2 ^ 12 * K := by
-      have : 2 * 33 ^ 2 ≤ 2 ^ 11 * 2 := by norm_num
-      nlinarith
+      have h33 : 2 * 33 ^ 2 ≤ 2 ^ 11 * 2 := by norm_num
+      have h12 : 2 ^ 12 = 4096 := by norm_num
+      have h11 : 2 ^ 11 = 2048 := by norm_num
+      omega
     calc (Nat.log 2 M + 1) ^ 2 ≤ (33 + 2 * Nat.log 2 K) ^ 2 := h1
       _ ≤ 2 * (33 ^ 2 + (2 * Nat.log 2 K) ^ 2) := h2
       _ = 2 * (33 ^ 2 + 4 * (Nat.log 2 K) ^ 2) := by rw [h3]
