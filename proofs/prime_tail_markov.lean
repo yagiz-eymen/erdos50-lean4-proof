@@ -246,9 +246,11 @@ private lemma card_coprime_Icc_ge' (K W : ℕ) (hW : 0 < W) :
     have hr₁_lt : r₁ < W := Finset.mem_range.mp (Finset.mem_filter.mp hr₁).1
     have hr₂_lt : r₂ < W := Finset.mem_range.mp (Finset.mem_filter.mp hr₂).1
     have hlo1 : b₁ * W < b₁ * W + (if r₁ = 0 then W else r₁) := by split_ifs <;> omega
-    have hhi1 : b₁ * W + (if r₁ = 0 then W else r₁) ≤ (b₁ + 1) * W := by split_ifs <;> omega
+    have hhi1 : b₁ * W + (if r₁ = 0 then W else r₁) ≤ (b₁ + 1) * W := by
+      rw [Nat.add_mul, one_mul]; split_ifs <;> omega
     have hlo2 : b₂ * W < b₂ * W + (if r₂ = 0 then W else r₂) := by split_ifs <;> omega
-    have hhi2 : b₂ * W + (if r₂ = 0 then W else r₂) ≤ (b₂ + 1) * W := by split_ifs <;> omega
+    have hhi2 : b₂ * W + (if r₂ = 0 then W else r₂) ≤ (b₂ + 1) * W := by
+      rw [Nat.add_mul, one_mul]; split_ifs <;> omega
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · have : (b₁ + 1) * W ≤ b₂ * W := Nat.mul_le_mul_right W hlt
       rw [Nat.add_mul, one_mul] at this
@@ -475,6 +477,9 @@ private lemma pow6_le_2048_mul_two_pow (t : ℕ) : t ^ 6 ≤ 2048 * 2 ^ t := by
         _ ≤ 2 * (2048 * 2 ^ t) := Nat.mul_le_mul_left 2 ih
         _ = 2048 * 2 ^ (t + 1) := by ring
 
+private lemma nat_cast_two_pow (n : ℕ) : ((2 ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by
+  push_cast; rfl
+
 /-- **Explicit Two-Sided Logarithmic Tail Lower Bound at `x = 1`**:
 For EVERY `0 < h ≤ 1 / 2`,
 `exp(-6) / (4 * (78 + 2 * log₂(⌈1/h⌉ + 2))^6) ≤ 1 - f (1 - h)`,
@@ -484,17 +489,18 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     Real.exp (-6) / (4 * ((78 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 6) ≤
       1 - f (1 - h) := by
   set K : ℕ := Nat.ceil (1 / h) + 2
-  set M : ℕ := 2 ^ 75 * K ^ 2
+  obtain ⟨M, hM_def⟩ : ∃ M : ℕ, M = 2 ^ 75 * K ^ 2 := ⟨2 ^ 75 * K ^ 2, rfl⟩
   have hK2 : 2 ≤ K := by omega
   have hK2_pos : 1 ≤ K ^ 2 := Nat.one_le_pow 2 K (by omega)
   have hM2 : 2 ≤ M := by
+    rw [hM_def]
     have hC2 : 2 ≤ 2 ^ 75 := by norm_num
     exact le_trans hC2 (Nat.le_mul_of_pos_right (2 ^ 75) hK2_pos)
   have hlogM : Nat.log 2 M ≤ 77 + 2 * Nat.log 2 K := by
     have hK_lt : K < 2 ^ (Nat.log 2 K + 1) := Nat.lt_pow_succ_log_self (by norm_num) K
     have hM_lt : M < 2 ^ ((77 + 2 * Nat.log 2 K) + 1) := by
       have hKsq : K ^ 2 < (2 ^ (Nat.log 2 K + 1)) ^ 2 := Nat.pow_lt_pow_left hK_lt (by omega)
-      calc M = 2 ^ 75 * K ^ 2 := rfl
+      calc M = 2 ^ 75 * K ^ 2 := hM_def
         _ < 2 ^ 75 * (2 ^ (Nat.log 2 K + 1)) ^ 2 := Nat.mul_lt_mul_of_pos_left hKsq (by positivity)
         _ = 2 ^ (77 + 2 * Nat.log 2 K) := by ring
         _ < 2 ^ ((77 + 2 * Nat.log 2 K) + 1) := by
@@ -562,8 +568,7 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
   have hcond : 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (M : ℝ) * h := by
     have hpow6R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (2 : ℝ) ^ 60 * (K : ℝ) := by exact_mod_cast hpow6_bound
     have hM_eq : (M : ℝ) = (2 : ℝ) ^ 75 * (K : ℝ) ^ 2 := by
-      dsimp [M]
-      simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+      rw [hM_def, Nat.cast_mul, nat_cast_two_pow, Nat.cast_pow]
     have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (2 : ℝ) ^ 75 := by
       rw [show (4 : ℝ) * 4096 = (2 : ℝ) ^ 14 by norm_num, ← pow_add]
       exact pow_le_pow_right₀ (by norm_num) (by omega)
