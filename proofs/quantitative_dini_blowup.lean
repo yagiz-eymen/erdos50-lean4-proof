@@ -115,8 +115,8 @@ theorem left_dini_blowup_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
         _ ≤ 2 * A ^ 2 + 2 * (8 * 2 ^ (K0 + 5)) := Nat.add_le_add_left (Nat.mul_le_mul_left 2 hk_sq_le) _
         _ = 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) := by ring
     have hnat3 : 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) ≤ 16 * A ^ 2 * 2 ^ (K0 + 5) := by
-      have hA1 : 1 ≤ A := by omega
-      have hA2 : 1 ≤ A ^ 2 := Nat.one_le_pow 2 A hA1
+      have hA1 : 4 ≤ A := by omega
+      have hA2 : 16 ≤ A ^ 2 := by nlinarith
       have h2pos : 1 ≤ 2 ^ (K0 + 5) := Nat.one_le_pow _ 2 (by norm_num)
       nlinarith
     exact_mod_cast le_trans hnat1 (le_trans hnat2 hnat3)
