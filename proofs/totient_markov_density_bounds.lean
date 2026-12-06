@@ -146,9 +146,9 @@ theorem dist_ge_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
         simp only [B, Finset.mem_filter, Finset.mem_Icc, not_lt] at hn
         have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn.1.1
         exact (le_div_iff₀ hn_pos).mpr hn.2
-      calc (A.card : ℝ) * (1 - c)
-          = ∑ _n ∈ A, (1 - c) := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ ∑ n ∈ A, (1 - (φ n : ℝ) / (n : ℝ)) := h_le
+      calc (B.card : ℝ) * c
+          = ∑ _n ∈ B, c := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ n ∈ B, (φ n : ℝ) / (n : ℝ) := h_le
     have h_B_sum : ∑ n ∈ B, (φ n : ℝ) / (n : ℝ) ≤
         ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
