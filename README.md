@@ -52,5 +52,17 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
    - `dist_le_const_mul_pow`: $f(c) \le 2^k e^{2^k} c^k$ for every $k \in \mathbb{N}$
    - `dist_superpoly_decay_at_zero`: $\lim_{c \to 0^+} f(c)/c^k = 0$ for every $k \in \mathbb{N}$
 
+9. **`proofs/fiber_density_zero.lean`** — Zero density of all exact totient fibers & `<` vs `≤` equivalence:
+   - `largest_prime_le_denom_of_totient_eq`: Any $n \ge 1$ with $\varphi(n)/n = a/b$ ($b \ge 1$) is $b$-smooth
+   - `totient_fiber_hasDensity_zero`: For every $x \in \mathbb{R}$, $\{n \ge 1 : \varphi(n)/n = x\}$ has natural density $0$
+   - `dist_le_iff_lt`: Non-strict $\{n : \varphi(n) \le c n\}$ has the exact same natural density $f(c)$ for all $c \in [0, 1]$
+
+10. **`proofs/prime_tail_markov.lean`** — Markov prime-tail bound & two-sided logarithmic asymptotic at $x = 1$:
+    - `sum_one_sub_coprime_totient_le`: $\sum_{1 \le n \le N,\, (n, W_M) = 1} (1 - \varphi(n)/n) \le N/M$
+    - `dist_one_sub_ge_inv_log_pow`: $1 - f(1 - h) \ge \frac{e^{-6}}{4(78 + 2\lfloor\log_2(\lceil 1/h \rceil + 2)\rfloor)^6}$ for all $0 < h \le 1/2$
+
+11. **`proofs/master_bridge.lean`** — Unified master interface:
+    - `erdos_50_master_summary`: Combines all 10 proof modules into a single theorem against `IsDistributionOfPhiRatio f`
+
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem in analytic number theory. This repository formalizes unconditional, machine-checked building blocks without `sorry` or hidden assumptions.

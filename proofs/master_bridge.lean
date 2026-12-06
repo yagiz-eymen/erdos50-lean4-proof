@@ -21,7 +21,7 @@ namespace Erdos50.MasterBridge
 
 open Filter Set Finset Topology
 open Erdos50 Erdos50.Comeager Erdos50.StrictMonoAndAtoms Erdos50.MertensExponent
-  Erdos50.BoundaryContinuity Erdos50.MultiTotient Erdos50.AllMomentsFlatZero
+  Erdos50.BoundaryContinuity Erdos50.MultiTotient Erdos50.AllMoments
   Erdos50.FiberDensityZero Erdos50.PrimeTailMarkov
 open scoped Nat
 
