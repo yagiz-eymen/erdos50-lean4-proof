@@ -20,7 +20,7 @@ Unifies all 10 unconditional Lean 4 proof modules for **Erdős Problem #50**
 namespace Erdos50.MasterBridge
 
 open Filter Set Finset Topology
-open Erdos50 Erdos50.Comeager Erdos50.StrictMonoAndAtoms Erdos50.MertensExponent
+open Erdos50 Erdos50.DerivAtZero Erdos50.Comeager Erdos50.StrictMonoAndAtoms Erdos50.MertensExponent
   Erdos50.BoundaryContinuity Erdos50.MultiTotient Erdos50.AllMoments
   Erdos50.FiberDensityZero Erdos50.PrimeTailMarkov
 open scoped Nat
@@ -43,15 +43,17 @@ theorem erdos_50_master_summary {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio
     StrictMonoOn f (Set.Icc 0 1) ∧
     (ContinuousWithinAt f (Set.Icc 0 1) 0 ∧ ContinuousWithinAt f (Set.Icc 0 1) 1) ∧
     (HasDerivWithinAt f 0 (Set.Icc 0 1) 0 ∧
-      ∀ k : ℕ, Tendsto (fun c : ℝ => f c / c ^ k) (𝓝[>] 0) (𝓝 0)) ∧
+      ∀ k : ℕ, Tendsto (fun c : ℝ => f c / c ^ k) (𝓝[Set.Icc 0 1 \ {0}] 0) (𝓝 0)) ∧
     ((∀ M : ℕ, 1 ≤ M → 1 - f (1 - 1 / ((M + 1 : ℕ) : ℝ)) ≤ 1 / (1 + (Nat.log 2 M : ℝ) / 2)) ∧
       (∀ h : ℝ, 0 < h → h ≤ 1 / 2 →
         Real.exp (-6) / (4 * ((78 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 6) ≤ 1 - f (1 - h))) ∧
     (∀ c ∈ Set.Icc (0 : ℝ) 1, HasDensity {n : ℕ | (φ n : ℝ) ≤ c * (n : ℝ)} (f c)) ∧
     ((∀ m : ℕ, 1 ≤ m → ¬ ∃ y : ℝ, HasDerivWithinAt f y (Set.Icc 0 1) ((φ m : ℝ) / (m : ℝ))) ∧
       (¬ ∃ y : ℝ, HasDerivWithinAt f y (Set.Icc 0 1) 1) ∧
-      IsGδ {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ ¬ ∃ y : ℝ, HasDerivWithinAt f y (Set.Icc 0 1) x} ∧
-      Dense {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ ¬ ∃ y : ℝ, HasDerivWithinAt f y (Set.Icc 0 1) x}) := by
+      (∃ U : ℕ → Set ℝ, (∀ N, IsOpen (U N)) ∧
+        (∀ N, ∀ a b : ℝ, 0 < a → a < b → b < 1 → (Set.Ioo a b ∩ U N).Nonempty) ∧
+        (∀ x ∈ Set.Ioo (0 : ℝ) 1 ∩ ⋂ N, U N,
+          ¬ ∃ y : ℝ, HasDerivWithinAt f y (Set.Icc 0 1) x))) := by
   refine ⟨⟨dist_zero hf, dist_one hf⟩, dist_strictMono hf,
     ⟨dist_continuousWithinAt_zero hf, dist_continuousWithinAt_one hf⟩,
     ⟨erdos_50_hasDerivWithinAt_zero hf, fun k => dist_superpoly_decay_at_zero hf k⟩,
