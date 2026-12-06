@@ -49,8 +49,8 @@ private lemma exp_three_le_64 : Real.exp 3 ≤ 64 := by
   linarith [show (4 : ℝ) ^ 3 = 64 by norm_num]
 
 private lemma inv_64_le_exp_neg_three : (1 : ℝ) / 64 ≤ Real.exp (-3) := by
-  rw [Real.exp_neg]
-  exact (one_div_le (by norm_num) (Real.exp_pos 3)).mp (by linarith [exp_three_le_64, Real.exp_neg 3])
+  rw [Real.exp_neg, one_div]
+  exact inv_anti₀ (Real.exp_pos 3) exp_three_le_64
 
 /-- **Quantitative Infinite Left-Dini Derivative at Every Totient Ratio**:
 For EVERY `m ≥ 1` and EVERY `C > 0`, there exists `0 < h < φ(m)/m` such that
@@ -125,11 +125,13 @@ theorem left_dini_blowup_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
       have hceil : 8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2 ≤
           (Nat.ceil (8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2) : ℝ) := Nat.le_ceil _
       have hK0_ge : (Nat.ceil (8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2) : ℝ) + 1 ≤ (K0 : ℝ) := by
-        exact_mod_cast (by omega : Nat.ceil _ + 1 ≤ K0)
+        rw [hK0_def]
+        push_cast
+        linarith
       linarith
     have h2 : 4 * K0 < 2 ^ (K0 + 5) := by
       have hk_le : K0 + 1 ≤ 2 ^ K0 := Nat.lt_pow_self (by norm_num)
-      have h32 : 2 ^ (K0 + 5) = 32 * 2 ^ K0 := by rw [pow_add]; norm_num; ring
+      have h32 : 2 ^ (K0 + 5) = 32 * 2 ^ K0 := by rw [pow_add, mul_comm]; norm_num
       omega
     have h2R : (4 : ℝ) * (K0 : ℝ) < ((2 ^ (K0 + 5) : ℕ) : ℝ) := by exact_mod_cast h2
     linarith
@@ -213,11 +215,13 @@ theorem left_dini_blowup_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio
     have hceil : 4 * 64 * (C + 1) ≤ (K0 : ℝ) := by
       have h1 : 4 * 64 * (C + 1) ≤ (Nat.ceil (4 * 64 * (C + 1)) : ℝ) := Nat.le_ceil _
       have h2 : (Nat.ceil (4 * 64 * (C + 1)) : ℝ) + 1 ≤ (K0 : ℝ) := by
-        exact_mod_cast (by omega : Nat.ceil _ + 1 ≤ K0)
+        rw [hK0_def]
+        push_cast
+        linarith
       linarith
     have hpow : 128 * K0 < 2 ^ (K0 + 10) := by
       have hk_le : K0 + 1 ≤ 2 ^ K0 := Nat.lt_pow_self (by norm_num)
-      have h10 : 2 ^ (K0 + 10) = 1024 * 2 ^ K0 := by rw [pow_add]; norm_num
+      have h10 : 2 ^ (K0 + 10) = 1024 * 2 ^ K0 := by rw [pow_add, mul_comm]; norm_num
       omega
     have hpowR : (128 : ℝ) * (K0 : ℝ) < ((2 ^ (K0 + 10) : ℕ) : ℝ) := by exact_mod_cast hpow
     linarith
@@ -239,7 +243,7 @@ theorem left_dini_blowup_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio
         (128 * (4 * 64 * (C + 1))) / ((2 ^ (K0 + 10) : ℕ) : ℝ) := by
       rw [h2k_R]
       have h2p : ((2 ^ (K0 + 10) : ℕ) : ℝ) ≠ 0 := by positivity
-      field_simp; ring
+      field_simp
     have hlt1 : (128 * (4 * 64 * (C + 1))) / ((2 ^ (K0 + 10) : ℕ) : ℝ) < 1 := by
       rw [div_lt_one (by positivity)]; exact h128K
     have h64 : C * h * (4 * ((33 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 2) < 1 / 64 := by
