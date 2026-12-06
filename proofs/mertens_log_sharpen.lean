@@ -69,7 +69,7 @@ theorem prod_primes_Icc_dvd_choose (n : ℕ) :
     have hp' := Finset.mem_filter.mp hp
     have hp_prime : p.Prime := hp'.2
     have hp_Icc := Finset.mem_Icc.mp hp'.1
-    have hp_dvd_fact : p ∣ (2 * n)! := hp_prime.dvd_factorial.mpr hp_Icc.2
+    have hp_dvd_fact : p ∣ (2 * n)! := Nat.dvd_factorial hp_prime.pos hp_Icc.2
     have hnot_n : ¬ p ∣ n ! := prime_not_dvd_factorial' hp_prime (by omega)
     have h_eq : Nat.choose (2 * n) n * n ! * n ! = (2 * n)! := by
       have h1 := Nat.choose_mul_factorial_mul_factorial (show n ≤ 2 * n by omega)
@@ -133,7 +133,7 @@ theorem sum_inv_prime_dyadic_le_two {j : ℕ} (hj : 1 ≤ j) :
       _ = 2 * (2 : ℝ) ^ j := by ring
   exact le_trans hsum_le hdiv
 
-private lemma one_sub_ge_exp_neg_add_two_sq {t : ℝ} (ht0 : 0 ≤ t) (ht2 : t ≤ 1 / 2) :
+private lemma one_sub_ge_exp_neg_add_two_sq {t : ℝ} (_ht0 : 0 ≤ t) (ht2 : t ≤ 1 / 2) :
     Real.exp (-(t + 2 * t ^ 2)) ≤ 1 - t := by
   have hpoly : 1 ≤ (1 - t) * (1 + t + 2 * t ^ 2) := by
     have heq : (1 - t) * (1 + t + 2 * t ^ 2) = 1 + t ^ 2 * (1 - 2 * t) := by ring
@@ -216,7 +216,7 @@ theorem primorial_totient_mertens_sq_lb (M : ℕ) :
       ext p; simp only [P, Finset.mem_filter, Finset.mem_Icc, Finset.notMem_empty, iff_false]
       rintro ⟨hpI, hp⟩; have := hp.two_le; omega
     rw [hP_empty, Finset.prod_empty]
-    have hlog0 : Nat.log 2 M = 0 := Nat.log_eq_zero_iff.mpr (Or.inr hM2)
+    have hlog0 : Nat.log 2 M = 0 := Nat.log_eq_zero_iff.mpr (Or.inl hM2)
     rw [hlog0]
     norm_num
     have : Real.exp (-3) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
@@ -226,8 +226,9 @@ theorem primorial_totient_mertens_sq_lb (M : ℕ) :
     set P3 := P.erase 2
     have hprod_split : ∏ p ∈ P, (1 - 1 / (p : ℝ)) =
         (1 / 2 : ℝ) * ∏ p ∈ P3, (1 - 1 / (p : ℝ)) := by
-      rw [← Finset.mul_prod_erase P (fun p => (1 - 1 / (p : ℝ))) h2_mem]
-      norm_num
+      have h2_val : (1 : ℝ) - 1 / ((2 : ℕ) : ℝ) = 1 / 2 := by norm_num
+      rw [← h2_val]
+      exact (Finset.mul_prod_erase P (fun p => (1 - 1 / (p : ℝ))) h2_mem).symm
     rw [hprod_split]
     have hexp_prod : Real.exp (- ∑ p ∈ P3, (1 / (p : ℝ) + 2 * (1 / (p : ℝ)) ^ 2)) ≤
         ∏ p ∈ P3, (1 - 1 / (p : ℝ)) := by
@@ -282,15 +283,26 @@ theorem primorial_totient_mertens_sq_lb (M : ℕ) :
           omega
         have hhi : p < 2 ^ (j + 1) := Nat.lt_pow_succ_log_self (by norm_num) p
         exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hp'.2⟩
+      have hdisj_dyadic : Set.PairwiseDisjoint (Finset.Icc 1 L : Set ℕ)
+          (fun j => (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter Nat.Prime) := by
+        intro j₁ _ j₂ _ hne
+        dsimp [Function.onFun]
+        rw [Finset.disjoint_left]
+        intro p hp₁ hp₂
+        have h1 := Finset.mem_Icc.mp (Finset.mem_filter.mp hp₁).1
+        have h2 := Finset.mem_Icc.mp (Finset.mem_filter.mp hp₂).1
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · have : 2 ^ (j₁ + 1) ≤ 2 ^ j₂ := Nat.pow_le_pow_right (by norm_num) hlt
+          omega
+        · have : 2 ^ (j₂ + 1) ≤ 2 ^ j₁ := Nat.pow_le_pow_right (by norm_num) hgt
+          omega
       calc ∑ p ∈ P3, (1 : ℝ) / (p : ℝ)
-          ≤ ∑ j ∈ Finset.Icc 1 L, ∑ p ∈ (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter Nat.Prime,
-              (1 : ℝ) / (p : ℝ) := by
-            have h1 : ∑ p ∈ P3, (1 : ℝ) / (p : ℝ) ≤
-                ∑ p ∈ (Finset.Icc 1 L).biUnion
-                  (fun j => (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter Nat.Prime),
-                  (1 : ℝ) / (p : ℝ) :=
-              Finset.sum_le_sum_of_subset_of_nonneg hP3_sub_dyadic (fun _ _ _ => by positivity)
-            exact le_trans h1 (Finset.sum_biUnion_le)
+          ≤ ∑ p ∈ (Finset.Icc 1 L).biUnion
+              (fun j => (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter Nat.Prime),
+              (1 : ℝ) / (p : ℝ) :=
+            Finset.sum_le_sum_of_subset_of_nonneg hP3_sub_dyadic (fun _ _ _ => by positivity)
+        _ = ∑ j ∈ Finset.Icc 1 L, ∑ p ∈ (Finset.Icc (2 ^ j + 1) (2 ^ (j + 1))).filter Nat.Prime,
+              (1 : ℝ) / (p : ℝ) := Finset.sum_biUnion hdisj_dyadic
         _ ≤ ∑ j ∈ Finset.Icc 1 L, (2 / (j : ℝ)) :=
             Finset.sum_le_sum fun j hj => sum_inv_prime_dyadic_le_two (Finset.mem_Icc.mp hj).1
         _ = 2 * ∑ j ∈ Finset.Icc 1 L, (1 : ℝ) / (j : ℝ) := by
@@ -303,8 +315,8 @@ theorem primorial_totient_mertens_sq_lb (M : ℕ) :
     have hexp_lb : Real.exp (-3) / ((L : ℝ) ^ 2) ≤ ∏ p ∈ P3, (1 - 1 / (p : ℝ)) := by
       have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL1
       have h_eq : Real.exp (-3) / ((L : ℝ) ^ 2) = Real.exp (-(3 + 2 * Real.log (L : ℝ))) := by
-        rw [neg_add, Real.exp_add, Real.exp_neg, ← Real.log_rpow hL_pos (2 : ℝ),
-          Real.exp_log (by positivity), rpow_two]
+        rw [neg_add, Real.exp_add, Real.exp_neg, Real.exp_neg, ← Real.log_rpow hL_pos 2,
+          Real.exp_log (by positivity), Real.rpow_two]
         ring
       rw [h_eq]
       exact le_trans (Real.exp_le_exp.mpr (by linarith)) hexp_prod
