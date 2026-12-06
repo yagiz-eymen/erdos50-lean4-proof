@@ -251,9 +251,11 @@ private lemma card_coprime_Icc_ge' (K W : ℕ) (hW : 0 < W) :
     have hhi2 : b₂ * W + (if r₂ = 0 then W else r₂) ≤ (b₂ + 1) * W := by split_ifs <;> omega
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · have : (b₁ + 1) * W ≤ b₂ * W := Nat.mul_le_mul_right W hlt
-      omega
+      rw [Nat.add_mul, one_mul] at this
+      linarith
     · have : (b₂ + 1) * W ≤ b₁ * W := Nat.mul_le_mul_right W hgt
-      omega
+      rw [Nat.add_mul, one_mul] at this
+      linarith
   have hcard_blk : ∀ b, (blk b).card = φ W := by
     intro b
     rw [Finset.card_image_of_injOn]
@@ -265,8 +267,8 @@ private lemma card_coprime_Icc_ge' (K W : ℕ) (hW : 0 < W) :
       dsimp only at heq
       split_ifs at heq with h1 h2
       · omega
-      · exfalso; have : W = r₂ := by omega; omega
-      · exfalso; have : r₁ = W := by omega; omega
+      · exfalso; omega
+      · exfalso; omega
       · omega
   calc q * φ W
       = ∑ _b ∈ Finset.range q, φ W := by simp [Finset.sum_const, nsmul_eq_mul]
@@ -457,15 +459,11 @@ private lemma pow6_le_2048_mul_two_pow (t : ℕ) : t ^ 6 ≤ 2048 * 2 ^ t := by
         have : 15 ≤ 2 * t := by omega
         calc 15 * t ^ 4 ≤ (2 * t) * t ^ 4 := Nat.mul_le_mul_right _ this
           _ = 2 * t ^ 5 := by ring
-      have h2 : 20 * t ^ 3 ≤ t ^ 5 := by
-        have : 20 ≤ t ^ 2 := by nlinarith
-        calc 20 * t ^ 3 ≤ t ^ 2 * t ^ 3 := Nat.mul_le_mul_right _ this
-          _ = t ^ 5 := by ring
-      have h3 : 15 * t ^ 2 + 6 * t + 1 ≤ t ^ 5 := by
-        have ha : 15 * t ^ 2 + 6 * t + 1 ≤ 20 * t ^ 2 := by nlinarith
-        have hb : 20 ≤ t ^ 3 := by nlinarith
-        have hc : 20 * t ^ 2 ≤ t ^ 5 := by
-          calc 20 * t ^ 2 ≤ t ^ 3 * t ^ 2 := Nat.mul_le_mul_right _ hb
+      have h23 : 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1 ≤ t ^ 5 := by
+        have ha : 15 * t ^ 2 + 6 * t + 1 ≤ 20 * t ^ 3 := by nlinarith
+        have hb : 40 ≤ t ^ 2 := by nlinarith
+        have hc : 40 * t ^ 3 ≤ t ^ 5 := by
+          calc 40 * t ^ 3 ≤ t ^ 2 * t ^ 3 := Nat.mul_le_mul_right _ hb
             _ = t ^ 5 := by ring
         omega
       have hstep : (t + 1) ^ 6 ≤ 2 * t ^ 6 := by
@@ -486,14 +484,12 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     Real.exp (-6) / (4 * ((78 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 6) ≤
       1 - f (1 - h) := by
   set K : ℕ := Nat.ceil (1 / h) + 2
-  set C75 : ℕ := 2 ^ 75
-  set M : ℕ := C75 * K ^ 2
+  set M : ℕ := 2 ^ 75 * K ^ 2
   have hK2 : 2 ≤ K := by omega
-  have hC75_pos : 0 < C75 := by positivity
   have hK2_pos : 1 ≤ K ^ 2 := Nat.one_le_pow 2 K (by omega)
   have hM2 : 2 ≤ M := by
-    have hC2 : 2 ≤ C75 := by dsimp [C75]; norm_num
-    exact le_trans hC2 (Nat.le_mul_of_pos_right C75 hK2_pos)
+    have hC2 : 2 ≤ 2 ^ 75 := by norm_num
+    exact le_trans hC2 (Nat.le_mul_of_pos_right (2 ^ 75) hK2_pos)
   have hlogM : Nat.log 2 M ≤ 77 + 2 * Nat.log 2 K := by
     have hK_lt : K < 2 ^ (Nat.log 2 K + 1) := Nat.lt_pow_succ_log_self (by norm_num) K
     have hM_lt : M < 2 ^ ((77 + 2 * Nat.log 2 K) + 1) := by
@@ -565,16 +561,17 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     exact (div_le_iff₀ hh_pos).mp h1
   have hcond : 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (M : ℝ) * h := by
     have hpow6R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (2 : ℝ) ^ 60 * (K : ℝ) := by exact_mod_cast hpow6_bound
-    have hM_eq : (M : ℝ) = (C75 : ℝ) * (K : ℝ) ^ 2 := by push_cast [M]; ring
-    have hC75_eq : (C75 : ℝ) = (2 : ℝ) ^ 75 := by push_cast [C75]; rfl
-    have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (C75 : ℝ) := by
-      rw [hC75_eq, show (4 : ℝ) * 4096 = (2 : ℝ) ^ 14 by norm_num, ← pow_add]
+    have hM_eq : (M : ℝ) = (2 : ℝ) ^ 75 * (K : ℝ) ^ 2 := by
+      dsimp [M]
+      simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+    have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (2 : ℝ) ^ 75 := by
+      rw [show (4 : ℝ) * 4096 = (2 : ℝ) ^ 14 by norm_num, ← pow_add]
       exact pow_le_pow_right₀ (by norm_num) (by omega)
     calc 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6
         ≤ 4 * 4096 * ((2 : ℝ) ^ 60 * (K : ℝ)) := by gcongr
       _ = (4 * 4096 * (2 : ℝ) ^ 60) * (K : ℝ) := by ring
-      _ ≤ (C75 : ℝ) * (K : ℝ) := mul_le_mul_of_nonneg_right hcoef (by positivity)
-      _ ≤ (C75 : ℝ) * (K : ℝ) * ((K : ℝ) * h) :=
+      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) := mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) * ((K : ℝ) * h) :=
           le_mul_of_one_le_right (by positivity) hKh
       _ = (M : ℝ) * h := by rw [hM_eq]; ring
   have hbase := dist_one_sub_ge_mertens_of_large hf hM2 hh_pos (by linarith) hcond
