@@ -62,6 +62,7 @@ theorem erdos_50_not_deriv_mertens_sq_exponent {f : ℝ → ℝ} (hf : IsDistrib
     obtain ⟨η, hη_pos, hη⟩ := Metric.tendsto_nhdsWithin_nhds.mp hy_slope 1 one_pos
     set B : ℝ := max 1 (y + 1)
     have hB_pos : 0 < B := lt_of_lt_of_le one_pos (le_max_left 1 (y + 1))
+    have hB_ge : y + 1 ≤ B := le_max_right 1 (y + 1)
     set r : ℝ := min η (min (x / 2) (1 - x))
     have hr_pos : 0 < r := lt_min hη_pos (lt_min (by linarith) (by linarith))
     set C0 : ℕ := Nat.ceil (8 * B * (5 ^ 2 : ℝ) * Real.exp 3) + 1
