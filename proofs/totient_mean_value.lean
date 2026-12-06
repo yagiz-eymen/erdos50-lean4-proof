@@ -70,7 +70,7 @@ theorem sum_totient_div_le (N : ℕ) :
           exact_mod_cast Nat.totient_le n
       _ = (S_odd.card : ℝ) := by simp [Finset.sum_const]
   have hcard_eq : S_even.card + S_odd.card = N := by
-    have h1 := Finset.card_filter_add_card_filter_not S (fun n => 2 ∣ n)
+    have h1 := Finset.card_filter_add_card_filter_not (s := S) (p := fun n => 2 ∣ n)
     have hS : S.card = N := by simp [S]
     omega
   have hcard_even_ge : N / 2 ≤ S_even.card := by
@@ -80,7 +80,7 @@ theorem sum_totient_div_le (N : ℕ) :
       have hk' := Finset.mem_Icc.mp hk
       exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ⟨k, rfl⟩⟩
     have hinj : Set.InjOn (fun k : ℕ => 2 * k) (Finset.Icc 1 (N / 2) : Set ℕ) := by
-      intro a _ b _ heq; omega
+      intro a _ b _ heq; exact Nat.eq_of_mul_eq_mul_left (by norm_num) heq
     calc N / 2 = (Finset.Icc 1 (N / 2)).card := by simp
       _ = ((Finset.Icc 1 (N / 2)).image (fun k => 2 * k)).card := (Finset.card_image_of_injOn hinj).symm
       _ ≤ S_even.card := Finset.card_le_card hsub
@@ -88,7 +88,8 @@ theorem sum_totient_div_le (N : ℕ) :
   have heven_R : ((N / 2 : ℕ) : ℝ) ≤ (S_even.card : ℝ) := by exact_mod_cast hcard_even_ge
   have hN_div : (N : ℝ) - 1 ≤ 2 * ((N / 2 : ℕ) : ℝ) := by
     have h1 : N ≤ 2 * (N / 2) + 1 := by omega
-    exact_mod_cast (by omega : N - 1 ≤ 2 * (N / 2))
+    have h1R : (N : ℝ) ≤ 2 * ((N / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast h1
+    linarith
   rw [hsum_split]
   linarith
 
@@ -127,7 +128,7 @@ theorem sum_one_sub_totient_div_le (N : ℕ) :
       have hsub_mult : S.filter (fun n => p ∣ n) ⊆
           (Finset.Icc 1 (N / p)).image (fun k => p * k) := by
         intro n hn
-        have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).1
+        have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1
         obtain ⟨k, rfl⟩ := (Finset.mem_filter.mp hn).2
         refine Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
         · by_contra hk0; have : k = 0 := by omega; rw [this, mul_zero] at hn_Icc; omega
@@ -147,6 +148,7 @@ theorem sum_one_sub_totient_div_le (N : ℕ) :
       have hp' := Finset.mem_filter.mp hp
       have hp_Icc := Finset.mem_Icc.mp hp'.1
       have hp_prime := hp'.2
+      rw [Finset.mem_union]
       by_cases hp7 : p ≤ 7
       · left
         have hp2 := hp_prime.two_le
