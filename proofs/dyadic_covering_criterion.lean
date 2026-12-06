@@ -39,11 +39,9 @@ theorem harmonic_mass_le_of_hasDerivWithinAt {f : ℝ → ℝ} (hf : IsDistribut
     linarith
   have hslope_dist := hη hxh_mem hxh_dist
   rw [Real.dist_eq] at hslope_dist
-  have hslope_lt : slope f x (x - h) < y + 1 := (abs_lt.mp hslope_dist).2
+  have hslope_lt : slope f x (x - h) < y + 1 := by linarith [(abs_lt.mp hslope_dist).2]
   have hslope_eq : slope f x (x - h) = (f x - f (x - h)) / h := by
     rw [slope_def_field]
-    have hx_sub : (x - h) - x = -h := by ring
-    rw [hx_sub, neg_div, div_neg]
     ring
   rw [hslope_eq] at hslope_lt
   have hdiff_lt : f x - f (x - h) < max 1 (y + 1) * h := by
@@ -66,7 +64,6 @@ theorem harmonic_mass_le_of_hasDerivWithinAt {f : ℝ → ℝ} (hf : IsDistribut
       4 * max 1 (y + 1) * Real.exp 6 * h * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 := by
     rw [Real.exp_neg]
     field_simp
-    ring
   linarith
 
 end Erdos50.DyadicCovering

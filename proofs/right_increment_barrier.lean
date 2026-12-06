@@ -24,7 +24,7 @@ For `0 ≤ x`, `0 < h`, `x + h ≤ 1`, `M ≥ 2` with `4 * (x + h) / h ≤ M`, a
 `M`-smooth integers with `φ(m)/m ∈ (x + h/2, x + h]`:
 `(∑ m ∈ T, 1 / m) * (exp (-6) / (4 * (Nat.log 2 M + 1)^6)) ≤ f (x + h) - f x`. -/
 theorem dist_right_increment_multi_totient_mertens {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
-    {x h : ℝ} (hx0 : 0 ≤ x) (hh0 : 0 < h) (hxh1 : x + h ≤ 1)
+    {x h : ℝ} (hx0 : 0 < x) (hh0 : 0 < h) (hxh1 : x + h ≤ 1)
     {M : ℕ} (hM2 : 2 ≤ M) (hM_ratio : 4 * (x + h) / h ≤ (M : ℝ))
     (T : Finset ℕ)
     (hT_pos : ∀ m ∈ T, 1 ≤ m)
@@ -70,7 +70,7 @@ If `HasDerivWithinAt f y (Set.Icc 0 1) x` with `0 ≤ x < 1`, then for sufficien
 and `M ≥ 2` with `4 * (x + h) / h ≤ M`, any `M`-smooth `T` in `(x + h/2, x + h]` has
 `∑ m ∈ T, 1 / m ≤ 4 * max 1 (y + 1) * Real.exp 6 * h * (Nat.log 2 M + 1)^6`. -/
 theorem right_harmonic_mass_le_of_hasDerivWithinAt {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
-    {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (hy : HasDerivWithinAt f y (Set.Icc 0 1) x) :
+    {x y : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hy : HasDerivWithinAt f y (Set.Icc 0 1) x) :
     ∃ η > 0, ∀ (h : ℝ) (M : ℕ) (T : Finset ℕ),
       0 < h → h < η → x + h ≤ 1 → 2 ≤ M → 4 * (x + h) / h ≤ (M : ℝ) →
       (∀ m ∈ T, 1 ≤ m) →
@@ -88,7 +88,7 @@ theorem right_harmonic_mass_le_of_hasDerivWithinAt {f : ℝ → ℝ} (hf : IsDis
     exact hhη
   have hslope_dist := hη hxh_mem hxh_dist
   rw [Real.dist_eq] at hslope_dist
-  have hslope_lt : slope f x (x + h) < y + 1 := (abs_lt.mp hslope_dist).2
+  have hslope_lt : slope f x (x + h) < y + 1 := by linarith [(abs_lt.mp hslope_dist).2]
   have hslope_eq : slope f x (x + h) = (f (x + h) - f x) / h := by
     rw [slope_def_field, add_sub_cancel_left]
   rw [hslope_eq] at hslope_lt
@@ -111,7 +111,6 @@ theorem right_harmonic_mass_le_of_hasDerivWithinAt {f : ℝ → ℝ} (hf : IsDis
       4 * max 1 (y + 1) * Real.exp 6 * h * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 := by
     rw [Real.exp_neg]
     field_simp
-    ring
   linarith
 
 end Erdos50.RightIncrementBarrier

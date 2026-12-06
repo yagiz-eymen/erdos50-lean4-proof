@@ -142,10 +142,9 @@ theorem sum_inv_squarefree_smooth_ge {M : ℕ} (hM : 1 ≤ M) :
   set S := P.powerset.image (fun s => ∏ p ∈ s, p)
   have hS_pos : ∀ m ∈ S, 1 ≤ m := by
     intro m hm
-    obtain ⟨s, _, rfl⟩ := Finset.mem_image.mp hm
-    exact Finset.prod_pos fun p hp => by
-      have hp' := Finset.mem_powerset.mp (by assumption)
-      exact (Finset.mem_filter.mp (hp' hp)).2.pos
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hm
+    have hs_sub : s ⊆ P := Finset.mem_powerset.mp hs
+    exact Finset.prod_pos fun p hp => (Finset.mem_filter.mp (hs_sub hp)).2.pos
   have hS_smooth : ∀ m ∈ S, ∀ q ∈ m.primeFactors, q ≤ M := by
     intro m hm q hq
     obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hm
@@ -155,9 +154,11 @@ theorem sum_inv_squarefree_smooth_ge {M : ℕ} (hM : 1 ≤ M) :
     have hq_mem : q ∈ s := by
       classical
       clear hm hq hS_pos
+      revert hs_sub hq_dvd
       induction s using Finset.induction_on with
-      | empty => simp at hq_dvd; exact absurd hq_dvd hq_prime.ne_one
+      | empty => intro _ h1; simp at h1; exact absurd h1 hq_prime.ne_one
       | @insert p t hp ih =>
+        intro hs_sub hq_dvd
         rw [Finset.prod_insert hp] at hq_dvd
         rcases hq_prime.dvd_mul.mp hq_dvd with hqp | hqt
         · have hp_prime := (Finset.mem_filter.mp (hs_sub (Finset.mem_insert_self p t))).2
@@ -182,9 +183,11 @@ theorem sum_inv_squarefree_smooth_ge {M : ℕ} (hM : 1 ≤ M) :
         have hp_prime := Nat.prime_of_mem_primeFactors hp
         have hp_dvd := Nat.dvd_of_mem_primeFactors hp
         classical
+        revert hs_sub hprod_pos hp_dvd
         induction s using Finset.induction_on with
-        | empty => simp at hp_dvd; exact absurd hp_dvd hp_prime.ne_one
+        | empty => intro _ _ h1; simp at h1; exact absurd h1 hp_prime.ne_one
         | @insert q t hqt ih =>
+          intro hs_sub _ hp_dvd
           rw [Finset.prod_insert hqt] at hp_dvd
           rcases hp_prime.dvd_mul.mp hp_dvd with hpq | hpt
           · have hq_prime := (Finset.mem_filter.mp (hs_sub (Finset.mem_insert_self q t))).2
@@ -194,13 +197,20 @@ theorem sum_inv_squarefree_smooth_ge {M : ℕ} (hM : 1 ≤ M) :
           · exact Finset.mem_insert_of_mem (ih (fun r hr => hs_sub (Finset.mem_insert_of_mem hr))
               (Finset.prod_pos fun r hr => (Finset.mem_filter.mp (hs_sub (Finset.mem_insert_of_mem hr))).2.pos) hpt)
     ext p
-    rw [hmem_pf s₁ hs₁_sub p, hmem_pf s₂ hs₂_sub p, heq]
+    have h1 := hmem_pf s₁ hs₁_sub p
+    have h2 := hmem_pf s₂ hs₂_sub p
+    rw [heq] at h1
+    exact h1.trans h2.symm
   have hsum_eq : ∑ m ∈ S, (1 : ℝ) / (m : ℝ) =
       ∏ p ∈ P, (1 + 1 / (p : ℝ)) := by
     rw [Finset.prod_one_add, Finset.sum_image hinj]
     refine Finset.sum_congr rfl fun s _ => ?_
-    rw [Nat.cast_prod, one_div, Finset.prod_inv_distrib]
-    refine Finset.prod_congr rfl fun p _ => (one_div (p : ℝ)).symm
+    rw [Nat.cast_prod, one_div]
+    classical
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert p t hp ih =>
+      rw [Finset.prod_insert hp, Finset.prod_insert hp, mul_inv, ih, one_div]
   refine ⟨S, hS_pos, hS_smooth, ?_⟩
   rw [hsum_eq]
   exact prod_one_add_inv_prime_ge hM

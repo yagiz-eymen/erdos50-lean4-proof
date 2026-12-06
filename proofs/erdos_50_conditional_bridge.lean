@@ -64,7 +64,7 @@ theorem erdos_50_conditional_full_closure {f : ℝ → ℝ} (hf : IsDistribution
   obtain ⟨ηL, hηL_pos, hηL⟩ :=
     harmonic_mass_le_of_hasDerivWithinAt hf hred.1.1 (le_of_lt hred.1.2) hy
   obtain ⟨ηR, hηR_pos, hηR⟩ :=
-    right_harmonic_mass_le_of_hasDerivWithinAt hf (le_of_lt hred.1.1) hred.1.2 hy
+    right_harmonic_mass_le_of_hasDerivWithinAt hf hred.1.1 hred.1.2 hy
   set η : ℝ := min ηL ηR
   have hη_pos : 0 < η := lt_min hηL_pos hηR_pos
   set B : ℝ := max 1 (y + 1)
