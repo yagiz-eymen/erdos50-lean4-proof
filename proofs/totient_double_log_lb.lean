@@ -154,8 +154,10 @@ theorem totient_div_ge_double_log {n : ℕ} (hn : 1 ≤ n) :
               exact_mod_cast (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.two_le
             have : 0 ≤ 1 / (p : ℝ) := by positivity
             linarith)
-          (fun p _ => by
-            have : (0 : ℝ) ≤ 1 / (p : ℝ) := by positivity
+          (fun p hp => by
+            have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
+              exact_mod_cast (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.two_le
+            have : 1 / (p : ℝ) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
             linarith)
       have h2 : 0 ≤ ∏ p ∈ S_lo, (1 - 1 / (p : ℝ)) :=
         Finset.prod_nonneg fun p hp => by
@@ -176,7 +178,7 @@ theorem totient_div_ge_double_log {n : ℕ} (hn : 1 ≤ n) :
               (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).two_le
       have hprod_dvd : ∏ p ∈ S_hi, p ∣ n := by
         have hsub_pf : S_hi ⊆ n.primeFactors := Finset.filter_subset _ _
-        exact Nat.prod_primeFactors_dvd n |>.trans' (Finset.prod_dvd_prod_of_subset _ _ id hsub_pf)
+        exact dvd_trans (Finset.prod_dvd_prod_of_subset _ _ id hsub_pf) (Nat.prod_primeFactors_dvd n)
       have hle_n : 2 ^ S_hi.card ≤ n := le_trans hpow_le (Nat.le_of_dvd hn hprod_dvd)
       exact Nat.le_log_of_pow_le (by norm_num) hle_n
     have h0 : ∀ p ∈ S_hi, (0 : ℝ) ≤ 1 / (p : ℝ) := fun _ _ => by positivity
@@ -203,6 +205,6 @@ theorem totient_div_ge_double_log {n : ℕ} (hn : 1 ≤ n) :
   calc Real.exp (-3) / (4 * ((Nat.log 2 K + 1 : ℕ) : ℝ) ^ 2)
       = (Real.exp (-3) / (2 * ((Nat.log 2 K + 1 : ℕ) : ℝ) ^ 2)) * (1 / 2) := by ring
     _ ≤ (∏ p ∈ S_lo, (1 - 1 / (p : ℝ))) * (∏ p ∈ S_hi, (1 - 1 / (p : ℝ))) :=
-        mul_le_mul hlo_ge hhi_ge (by norm_num) hlo_nn
+        mul_le_mul hlo_ge hhi_ge (by norm_num) (le_trans hlo_nn hlo_ge)
 
 end Erdos50.TotientDoubleLogLB
