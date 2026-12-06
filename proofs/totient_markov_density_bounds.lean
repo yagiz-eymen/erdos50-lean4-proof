@@ -21,7 +21,7 @@ open scoped Nat
 private lemma mem_Iio_succ_iff_Icc {c : ℝ} {N n : ℕ} :
     n ∈ {k : ℕ | (φ k : ℝ) < c * k} ∩ Set.Iio (N + 1) ↔
       n ∈ (Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k) := by
-  simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_Iio, Finset.mem_coe,
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Iio,
     Finset.mem_filter, Finset.mem_Icc]
   constructor
   · rintro ⟨hk, hlt⟩
@@ -67,7 +67,9 @@ theorem dist_le_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
         have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn.1.1
         have h_div : (φ n : ℝ) / (n : ℝ) < c := (div_lt_iff₀ hn_pos).mpr hn.2
         linarith
-      simpa [Finset.sum_const, nsmul_eq_mul] using h_le
+      calc (A.card : ℝ) * (1 - c)
+          = ∑ _n ∈ A, (1 - c) := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ n ∈ A, (1 - (φ n : ℝ) / (n : ℝ)) := h_le
     have h_sum_sub : ∑ n ∈ A, (1 - (φ n : ℝ) / (n : ℝ)) ≤
         ∑ n ∈ Finset.Icc 1 N, (1 - (φ n : ℝ) / (n : ℝ)) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
@@ -87,7 +89,7 @@ theorem dist_le_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
           div_le_div_of_nonneg_right h_A_le (le_of_lt hN1_pos)
       _ = ((N : ℝ) / ((N : ℝ) + 1)) * (1 / (2 * (1 - c))) := by
           have h1c_ne : 1 - c ≠ 0 := ne_of_gt h1c
-          push_cast; field_simp; ring
+          push_cast; field_simp
       _ ≤ 1 * (1 / (2 * (1 - c))) := by
           apply mul_le_mul_of_nonneg_right
           · rw [div_le_one (by positivity)]; linarith
@@ -144,7 +146,9 @@ theorem dist_ge_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
         simp only [B, Finset.mem_filter, Finset.mem_Icc, not_lt] at hn
         have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn.1.1
         exact (le_div_iff₀ hn_pos).mpr hn.2
-      simpa [Finset.sum_const, nsmul_eq_mul] using h_le
+      calc (A.card : ℝ) * (1 - c)
+          = ∑ _n ∈ A, (1 - c) := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ n ∈ A, (1 - (φ n : ℝ) / (n : ℝ)) := h_le
     have h_B_sum : ∑ n ∈ B, (φ n : ℝ) / (n : ℝ) ≤
         ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
