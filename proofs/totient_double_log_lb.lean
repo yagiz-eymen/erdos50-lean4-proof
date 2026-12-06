@@ -152,12 +152,10 @@ theorem totient_div_ge_double_log {n : ℕ} (hn : 1 ≤ n) :
           (fun p hp => by
             have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
               exact_mod_cast (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.two_le
-            have : 0 ≤ 1 / (p : ℝ) := by positivity
-            linarith)
-          (fun p hp => by
-            have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
-              exact_mod_cast (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.two_le
             have : 1 / (p : ℝ) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+            linarith)
+          (fun p _ => by
+            have : 0 ≤ 1 / (p : ℝ) := by positivity
             linarith)
       have h2 : 0 ≤ ∏ p ∈ S_lo, (1 - 1 / (p : ℝ)) :=
         Finset.prod_nonneg fun p hp => by
