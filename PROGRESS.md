@@ -36,6 +36,7 @@
 - `proofs/totient_double_log_decay.lean`: `no_totient_lt_of_double_log_le`, `min_n_of_totient_lt_double_exp`
 - `proofs/master_bridge_v3.lean`: `erdos_50_master_v3_summary`
 - `proofs/totient_mean_value.lean`: `sum_totient_div_le`, `sum_one_sub_totient_div_le`, `sum_totient_div_ge` (`2/5 * N ≤ ∑ φ(n)/n ≤ 3/4 * N + 1`)
+- `proofs/totient_mean_value_sharpen.lean`: `totient_div_le_incl_excl_six`, `sum_totient_div_le_two_thirds` (`∑ φ(n)/n ≤ 2/3 * N + 1`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -52,6 +53,7 @@
 - [x] Target 26A: Prove doubly-exponential lower bound on smallest `n` with `φ(n)/n < c` (`totient_double_log_decay.lean`)
 - [x] Target 26B: Unify full 27-module suite in `master_bridge_v3.lean`
 - [x] Target 27A: Prove elementary two-sided mean-value bounds `(2/5) * N ≤ ∑ φ(n)/n ≤ (3/4) * N + 1` (`totient_mean_value.lean`)
+- [x] Target 28A: Tighten mean-value upper bound `(3/4) * N + 1` → `(2/3) * N + 1` via `{2, 3}` inclusion-exclusion (`totient_mean_value_sharpen.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)

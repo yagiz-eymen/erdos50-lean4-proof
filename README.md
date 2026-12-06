@@ -39,6 +39,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 26. **`proofs/totient_double_log_decay.lean`** — Doubly-exponential lower bound on the smallest $n \ge 1$ satisfying $\varphi(n)/n < c$.
 27. **`proofs/master_bridge_v3.lean`** — Full 27-module unified summary (`erdos_50_master_v3_summary`).
 28. **`proofs/totient_mean_value.lean`** — Elementary two-sided mean-value bounds $\frac{2}{5} N \le \sum_{n=1}^N \frac{\varphi(n)}{n} \le \frac{3}{4} N + 1$.
+29. **`proofs/totient_mean_value_sharpen.lean`** — Sharpened `{2, 3}` inclusion-exclusion upper bound $\sum_{n=1}^N \frac{\varphi(n)}{n} \le \frac{2}{3} N + 1$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
