@@ -30,6 +30,7 @@
 - `proofs/sharpened_boundary_tail.lean`: `dist_one_sub_ge_mertens_sq_of_large`, `dist_one_sub_ge_inv_log_sq` (`^6` → `^2`, `exp(-3)`)
 - `proofs/master_bridge_v2.lean`: `erdos_50_master_v2_summary`
 - `proofs/quantitative_dini_blowup.lean`: `left_dini_blowup_at_totient`, `left_dini_blowup_at_one`
+- `proofs/quantitative_interval_mass.lean`: `interval_mass_explicit_lb`
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -39,7 +40,7 @@
 - [x] Target 19A: Tighten `prime_tail_markov.lean`'s `1 - f(1 - h)` lower bound from `^6` → `^2` (`sharpened_boundary_tail.lean`)
 - [x] Target 20A: Upgrade `master_bridge.lean` to `master_bridge_v2.lean` exposing all sharpened `^2` / `^3` bounds and conditional closure
 - [x] Target 21A: Prove `f` has infinite left-Dini derivative (`∀ C > 0, ∃ h > 0, (f(φ(m)/m) - f(φ(m)/m - h)) / h > C`) quantitatively at every totient ratio `φ(m)/m` and at `x = 1` (`quantitative_dini_blowup.lean`)
-- [ ] Target 22A: Prove `f` has strictly positive lower density mass in every non-empty open interval `(a, b) ⊆ [0, 1]` (`quantitative_interval_mass.lean`: explicit `c(a,b) > 0` lower bound on `f(b) - f(a)` using `totient_values_dense_Ioo` + `dist_left_increment_mertens_sq_lb`)
+- [x] Target 22A: Prove `f` has strictly positive lower density mass in every non-empty open interval `(a, b) ⊆ [0, 1]` (`quantitative_interval_mass.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)
