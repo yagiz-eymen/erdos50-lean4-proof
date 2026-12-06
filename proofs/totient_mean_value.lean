@@ -72,7 +72,8 @@ theorem sum_totient_div_le (N : ℕ) :
   have hcard_eq : S_even.card + S_odd.card = N := by
     have h1 := Finset.card_filter_add_card_filter_not (s := S) (p := fun n => 2 ∣ n)
     have hS : S.card = N := by simp [S]
-    omega
+    dsimp only [S_even, S_odd]
+    linarith
   have hcard_even_ge : N / 2 ≤ S_even.card := by
     have hsub : (Finset.Icc 1 (N / 2)).image (fun k => 2 * k) ⊆ S_even := by
       intro n hn
@@ -131,7 +132,7 @@ theorem sum_one_sub_totient_div_le (N : ℕ) :
         have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1
         obtain ⟨k, rfl⟩ := (Finset.mem_filter.mp hn).2
         refine Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
-        · by_contra hk0; have : k = 0 := by omega; rw [this, mul_zero] at hn_Icc; omega
+        · exfalso; omega
         · exact Nat.le_div_iff_mul_le hp_prime.pos |>.mpr (by linarith [hn_Icc.2])
       exact le_trans (Finset.card_le_card hsub_mult) (le_trans Finset.card_image_le (by simp))
     have hcardR : ((S.filter (fun n => p ∣ n)).card : ℝ) ≤ (N : ℝ) / (p : ℝ) := by
@@ -157,9 +158,9 @@ theorem sum_one_sub_totient_div_le (N : ℕ) :
             rfl | rfl | rfl | rfl | rfl | rfl
           · exact Or.inl rfl
           · exact Or.inr (Or.inl rfl)
-          · exact absurd hp_prime (by norm_num)
+          · exact absurd hp_prime (by decide)
           · exact Or.inr (Or.inr (Or.inl rfl))
-          · exact absurd hp_prime (by norm_num)
+          · exact absurd hp_prime (by decide)
           · exact Or.inr (Or.inr (Or.inr rfl))
         rcases hcas with rfl | rfl | rfl | rfl <;> simp
       · right; exact Finset.mem_Icc.mpr ⟨by omega, hp_Icc.2⟩
