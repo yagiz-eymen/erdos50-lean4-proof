@@ -36,6 +36,8 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 23. **`proofs/quantitative_interval_mass.lean`** — Explicit positive lower bound on $f(b) - f(a)$ for every $0 \le a < b \le 1$.
 24. **`proofs/no_lipschitz_anywhere.lean`** — Proof that $f$ is nowhere locally Lipschitz on any open subinterval $(a, b) \subseteq [0, 1]$.
 25. **`proofs/totient_double_log_lb.lean`** — Elementary double-logarithmic lower bound $\varphi(n)/n \ge \frac{e^{-3}}{4(\lfloor\log_2(2\lfloor\log_2 n\rfloor + 2)\rfloor + 1)^2}$ for all $n \ge 1$.
+26. **`proofs/totient_double_log_decay.lean`** — Doubly-exponential lower bound on the smallest $n \ge 1$ satisfying $\varphi(n)/n < c$.
+27. **`proofs/master_bridge_v3.lean`** — Full 27-module unified summary (`erdos_50_master_v3_summary`).
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
