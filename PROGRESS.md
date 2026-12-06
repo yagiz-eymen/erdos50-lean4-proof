@@ -27,13 +27,15 @@
 - `proofs/mertens_log_sharpen.lean`: `prod_primes_Icc_dvd_choose`, `sum_inv_prime_dyadic_le_two`, `primorial_totient_mertens_sq_lb` (`^6` → `^2`, `exp(-3)`)
 - `proofs/sharpened_approx_reduction.lean`: `dist_left_increment_mertens_sq_lb`, `erdos_50_not_deriv_mertens_sq_exponent` (`^8` → `^3`), `IsReducedBadlyApproxSharp`, `counterexample_reduction_sharpened`
 - `proofs/sharpened_multi_totient.lean`: `dist_left_increment_multi_totient_mertens_sq`, `dist_right_increment_multi_totient_mertens_sq`, `TwoSidedCollectiveMassSqHypothesis`, `erdos_50_conditional_full_closure_sharpened`
+- `proofs/sharpened_boundary_tail.lean`: `dist_one_sub_ge_mertens_sq_of_large`, `dist_one_sub_ge_inv_log_sq` (`^6` → `^2`, `exp(-3)`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
 - [x] Target 17A: Tighten Mertens log power in `primorial_totient_mertens_lb` (sharpened `^6` → `^2` in `mertens_log_sharpen.lean`)
 - [x] Target 17B: Shrink `IsReducedBadlyApprox` (sharpened `^8` → `^3` in `sharpened_approx_reduction.lean`)
 - [x] Target 18A: Upgrade `multi_totient_lower_bound` & `erdos_50_conditional_bridge` from `(log₂ M + 1)^6` to `(log₂ M + 1)^2` (`sharpened_multi_totient.lean`)
-- [ ] Target 19A: Tighten `prime_tail_markov.lean`'s `1 - f(1 - h)` lower bound from `^6` → `^2` using `primorial_totient_mertens_sq_lb`
+- [x] Target 19A: Tighten `prime_tail_markov.lean`'s `1 - f(1 - h)` lower bound from `^6` → `^2` (`sharpened_boundary_tail.lean`)
+- [ ] Target 20A: Upgrade `master_bridge.lean` to `master_bridge_v2.lean` exposing all sharpened `^2` / `^3` bounds and conditional closure
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)

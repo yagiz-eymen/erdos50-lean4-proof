@@ -104,7 +104,6 @@ theorem erdos_50_conditional_full_closure_sharpened {f : ℝ → ℝ} (hf : IsDi
       have hlog_ne : (((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 2) ≠ 0 := by positivity
       rw [Real.exp_neg]
       field_simp
-      ring
     linarith
   rcases hT_band with hL_band | hR_band
   · have hM_ratioL : 4 * x / h ≤ (M : ℝ) := by
