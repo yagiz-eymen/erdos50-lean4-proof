@@ -1,0 +1,37 @@
+
+# Proof Progress — Erdős Problem #50 (Lean 4 v4.33.1)
+
+## Active State
+- **Build Cmd:** `lake env lean <file>`
+- **Current Target:** `<yeni_hedef_dosya.lean> :: <hedef_lemma>`
+- **Status:** `Ready`
+- **Hard Rule:** Modules 1–16 below are VERIFIED & SEALED (0 sorry, no monolithic `import Mathlib`). Do NOT read their proofs; only import and use their exposed theorem names.
+
+## Verified API Index (SEALED — DO NOT RE-READ)
+- `proofs/deriv_at_zero.lean`: `erdos_50_hasDerivWithinAt_zero`, `erdos_50_no_pos_deriv_at_zero`, `dist_le_const_mul_sq`
+- `proofs/totient_nondiff.lean`: `dist_mono`, `dist_mem_Icc`, `erdos_50_not_deriv_at_totient_values`, `erdos_50_not_deriv_at_one`
+- `proofs/comeager_nondiff.lean`: `totient_values_dense_Ioo`, `erdos_50_not_deriv_of_well_approx`, `erdos_50_comeager_not_deriv`
+- `proofs/strict_mono_and_atoms.lean`: `dist_strictMono`, `erdos_50_not_deriv_of_liminf_zero`, `smooth_numbers_hasDensity_zero`
+- `proofs/mertens_exponent.lean`: `primorial_le_four_pow`, `primorial_totient_mertens_lb`, `dist_left_increment_mertens_lb`, `erdos_50_not_deriv_mertens_exponent`
+- `proofs/boundary_continuity.lean`: `primorial_totient_upper_bound`, `dist_one_sub_le_inv_log`, `dist_continuousWithinAt_one`, `dist_continuousWithinAt_zero`, `dist_ge_inv_of_totient`
+- `proofs/multi_totient_lower_bound.lean`: `smooth_coprime_mul_eq_iff`, `dist_left_increment_multi_totient_mertens`, `erdos_50_not_deriv_of_collective_mass`
+- `proofs/all_moments_flat_zero.lean`: `sum_inv_totient_pow_le`, `dist_le_const_mul_pow`, `dist_superpoly_decay_at_zero`
+- `proofs/fiber_density_zero.lean`: `largest_prime_le_denom_of_totient_eq`, `totient_fiber_hasDensity_zero`, `dist_le_iff_lt`
+- `proofs/prime_tail_markov.lean`: `sum_one_sub_coprime_totient_le`, `dist_one_sub_ge_inv_log_pow`
+- `proofs/master_bridge.lean`: `erdos_50_master_summary`
+- `proofs/dyadic_covering_criterion.lean`: `harmonic_mass_le_of_hasDerivWithinAt`
+- `proofs/badly_approx_reduction.lean`: `counterexample_reduction`
+- `proofs/right_increment_barrier.lean`: `dist_right_increment_multi_totient_mertens`, `dist_symmetric_increment_multi_totient_mertens`
+- `proofs/smooth_totient_counting.lean`: `prod_one_add_inv_prime_ge`, `sum_inv_squarefree_smooth_ge`
+- `proofs/erdos_50_conditional_bridge.lean`: `erdos_50_conditional_full_closure` (isolates `TwoSidedCollectiveMassHypothesis` on `IsReducedBadlyApprox`)
+- `proofs/mertens_log_sharpen.lean`: `prod_primes_Icc_dvd_choose`, `sum_inv_prime_dyadic_le_two`, `primorial_totient_mertens_sq_lb` (`^6` → `^2`, `exp(-3)`)
+- `proofs/sharpened_approx_reduction.lean`: `dist_left_increment_mertens_sq_lb`, `erdos_50_not_deriv_mertens_sq_exponent` (`^8` → `^3`), `IsReducedBadlyApproxSharp`, `counterexample_reduction_sharpened`
+
+## Open Gap & Next Targets
+- [ ] **Gap:** `TwoSidedCollectiveMassHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
+- [x] Target 17A: Tighten Mertens log power in `primorial_totient_mertens_lb` (sharpened `^6` → `^2` in `mertens_log_sharpen.lean`)
+- [x] Target 17B: Shrink `IsReducedBadlyApprox` (sharpened `^8` → `^3` in `sharpened_approx_reduction.lean`)
+- [ ] Target 18A: Upgrade `multi_totient_lower_bound` & `erdos_50_conditional_bridge` from `(log₂ M + 1)^6` to `(log₂ M + 1)^2` using `primorial_totient_mertens_sq_lb`
+
+## Dead Ends (DO NOT RETRY)
+- (None logged yet)
