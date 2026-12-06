@@ -132,7 +132,7 @@ theorem sum_one_sub_totient_div_le (N : ℕ) :
         have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1
         obtain ⟨k, rfl⟩ := (Finset.mem_filter.mp hn).2
         refine Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
-        · exfalso; omega
+        · exact Nat.pos_of_ne_zero (fun hk0 => by rw [hk0, mul_zero] at hn_Icc; omega)
         · exact Nat.le_div_iff_mul_le hp_prime.pos |>.mpr (by linarith [hn_Icc.2])
       exact le_trans (Finset.card_le_card hsub_mult) (le_trans Finset.card_image_le (by simp))
     have hcardR : ((S.filter (fun n => p ∣ n)).card : ℝ) ≤ (N : ℝ) / (p : ℝ) := by
