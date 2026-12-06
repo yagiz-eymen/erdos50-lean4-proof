@@ -289,7 +289,7 @@ theorem dist_one_sub_ge_mertens_of_large {f : ℝ → ℝ} (hf : IsDistributionO
   set S_lt : Set ℕ := {n : ℕ | (φ n : ℝ) < (1 - h) * (n : ℝ)}
   set L : ℝ := Real.exp (-6) / (4 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6)
   have hmertens : 2 * L ≤ (φ W : ℝ) / (W : ℝ) := by
-    have hlb := primorial_totient_mertens_lb (by omega : 1 ≤ M)
+    have hlb := primorial_totient_mertens_lb M
     have hL_eq : 2 * L = Real.exp (-6) / (2 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6) := by
       dsimp [L]; ring
     rw [hL_eq]
@@ -449,11 +449,14 @@ private lemma pow6_le_2048_mul_two_pow (t : ℕ) : t ^ 6 ≤ 2048 * 2 ^ t := by
   | zero => norm_num
   | succ t ih =>
     by_cases ht : t < 9
-    · interval_cases t <;> norm_num
+    · rcases (by omega : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 ∨ t = 8) with
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
     · have ht9 : 9 ≤ t := by omega
+      have h1 : 15 * t ^ 4 ≤ 2 * t ^ 5 := by nlinarith
+      have h2 : 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1 ≤ t ^ 5 := by nlinarith
       have hstep : (t + 1) ^ 6 ≤ 2 * t ^ 6 := by
-        have h1 : t ^ 6 - (6 * t ^ 5 + 15 * t ^ 4 + 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1) ≥ 0 := by omega
-        nlinarith [ sq_nonneg (t - 9) ]
+        have ht6 : 9 * t ^ 5 ≤ t ^ 6 := by nlinarith
+        linarith [show (t + 1) ^ 6 = t ^ 6 + 6 * t ^ 5 + 15 * t ^ 4 + 20 * t ^ 3 + 15 * t ^ 2 + 6 * t + 1 by ring]
       calc (t + 1) ^ 6 ≤ 2 * t ^ 6 := hstep
         _ ≤ 2 * (2048 * 2 ^ t) := Nat.mul_le_mul_left 2 ih
         _ = 2048 * 2 ^ (t + 1) := by ring
@@ -467,20 +470,23 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     Real.exp (-6) / (4 * ((78 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 6) ≤
       1 - f (1 - h) := by
   set K : ℕ := Nat.ceil (1 / h) + 2
-  set M : ℕ := 2 ^ 75 * K ^ 2
+  set C75 : ℕ := 2 ^ 75
+  set M : ℕ := C75 * K ^ 2
   have hK2 : 2 ≤ K := by omega
+  have hC75_pos : 0 < C75 := by positivity
+  have hK2_pos : 1 ≤ K ^ 2 := Nat.one_le_pow 2 K (by omega)
   have hM2 : 2 ≤ M := by
-    have : 2 ≤ 2 ^ 75 := by norm_num
-    have : 1 ≤ K ^ 2 := by nlinarith
-    nlinarith
+    have hC2 : 2 ≤ C75 := by dsimp [C75]; norm_num
+    exact le_trans hC2 (Nat.le_mul_of_pos_right C75 hK2_pos)
   have hlogM : Nat.log 2 M ≤ 77 + 2 * Nat.log 2 K := by
     have hK_lt : K < 2 ^ (Nat.log 2 K + 1) := Nat.lt_pow_succ_log_self (by norm_num) K
-    have hM_lt : M < 2 ^ (77 + 2 * Nat.log 2 K) := by
+    have hM_lt : M < 2 ^ ((77 + 2 * Nat.log 2 K) + 1) := by
+      have hKsq : K ^ 2 < (2 ^ (Nat.log 2 K + 1)) ^ 2 := Nat.pow_lt_pow_left hK_lt (by omega)
       calc M = 2 ^ 75 * K ^ 2 := rfl
-        _ < 2 ^ 75 * (2 ^ (Nat.log 2 K + 1)) ^ 2 := by
-            apply Nat.mul_lt_mul_of_pos_left _ (by positivity)
-            exact Nat.pow_lt_pow_left hK_lt (by omega)
+        _ < 2 ^ 75 * (2 ^ (Nat.log 2 K + 1)) ^ 2 := Nat.mul_lt_mul_of_pos_left hKsq (by positivity)
         _ = 2 ^ (77 + 2 * Nat.log 2 K) := by ring
+        _ < 2 ^ ((77 + 2 * Nat.log 2 K) + 1) := by
+            rw [pow_succ]; exact lt_mul_of_one_lt_right (by positivity) (by norm_num)
     exact Nat.le_of_lt_succ (Nat.log_lt_of_lt_pow (by positivity) hM_lt)
   have hlogM1 : Nat.log 2 M + 1 ≤ 78 + 2 * Nat.log 2 K := by omega
   have hpow6_bound : (Nat.log 2 M + 1) ^ 6 ≤ 2 ^ 60 * K := by
@@ -503,11 +509,11 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     have h5 : 2 ^ (Nat.log 2 K) ≤ K := Nat.pow_log_le_self 2 (by omega)
     have h6 : 64 * (78 ^ 6 + 64 * (2048 * K)) ≤ 2 ^ 60 * K := by
       have h78 : 64 * 78 ^ 6 ≤ 2 ^ 59 * K := by
-        have : 64 * 78 ^ 6 ≤ 2 ^ 59 * 2 := by norm_num
-        exact le_trans this (Nat.mul_le_mul_left _ hK2)
+        have hnum : 64 * 78 ^ 6 ≤ 2 ^ 59 * 2 := by norm_num
+        exact le_trans hnum (Nat.mul_le_mul_left _ hK2)
       have hlin : 64 * (64 * (2048 * K)) ≤ 2 ^ 59 * K := by
-        have : 64 * (64 * 2048) ≤ 2 ^ 59 := by norm_num
-        nlinarith
+        have hnum : 64 * (64 * 2048) ≤ 2 ^ 59 := by norm_num
+        exact le_trans (by ring_nf; exact Nat.mul_le_mul_right K hnum) (le_refl _)
       calc 64 * (78 ^ 6 + 64 * (2048 * K)) = 64 * 78 ^ 6 + 64 * (64 * (2048 * K)) := by ring
         _ ≤ 2 ^ 59 * K + 2 ^ 59 * K := Nat.add_le_add h78 hlin
         _ = 2 ^ 60 * K := by ring
@@ -518,12 +524,23 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
           have : (Nat.log 2 K) ^ 6 ≤ 2048 * K := le_trans h4 (Nat.mul_le_mul_left 2048 h5)
           gcongr
       _ ≤ 2 ^ 60 * K := h6
-  have hexp6 : Real.exp 6 ≤ 729 := by
-    have he1 : Real.exp 1 < 3 := by linarith [Real.exp_one_lt_d9]
+  have hexp6 : Real.exp 6 ≤ 4096 := by
+    have hhalf : (1 / 2 : ℝ) ≤ Real.exp (-(1 / 2 : ℝ)) := by
+      linarith [Real.add_one_le_exp (-(1 / 2 : ℝ))]
+    have he_half : Real.exp (1 / 2 : ℝ) ≤ 2 := by
+      rw [show (1 / 2 : ℝ) = -(-(1 / 2 : ℝ)) by ring, Real.exp_neg]
+      exact (inv_le_comm₀ (Real.exp_pos _) (by norm_num)).mpr (by linarith)
+    have he1 : Real.exp 1 ≤ 4 := by
+      have : Real.exp 1 = (Real.exp (1 / 2 : ℝ)) ^ 2 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      rw [this]
+      have : (Real.exp (1 / 2 : ℝ)) ^ 2 ≤ (2 : ℝ) ^ 2 :=
+        pow_le_pow_left₀ (Real.exp_pos _).le he_half 2
+      linarith
     have h6 : Real.exp 6 = (Real.exp 1) ^ 6 := by rw [← Real.exp_nat_mul]; norm_num
     rw [h6]
-    have : (Real.exp 1) ^ 6 ≤ (3 : ℝ) ^ 6 := pow_le_pow_left₀ (Real.exp_pos 1).le he1.le 6
-    linarith [show (3 : ℝ) ^ 6 = 729 by norm_num]
+    have : (Real.exp 1) ^ 6 ≤ (4 : ℝ) ^ 6 := pow_le_pow_left₀ (Real.exp_pos 1).le he1 6
+    linarith [show (4 : ℝ) ^ 6 = 4096 by norm_num]
   have hKh : (1 : ℝ) ≤ (K : ℝ) * h := by
     have hceil : 1 / h ≤ (Nat.ceil (1 / h) : ℝ) := Nat.le_ceil (1 / h)
     have hleK : (Nat.ceil (1 / h) : ℝ) ≤ (K : ℝ) := by exact_mod_cast (by omega : Nat.ceil (1 / h) ≤ K)
@@ -531,10 +548,12 @@ theorem dist_one_sub_ge_inv_log_pow {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     exact (div_le_iff₀ hh_pos).mp h1
   have hcond : 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (M : ℝ) * h := by
     have hpow6R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6 ≤ (2 : ℝ) ^ 60 * (K : ℝ) := by exact_mod_cast hpow6_bound
-    have hM_eq : (M : ℝ) = (2 : ℝ) ^ 75 * (K : ℝ) ^ 2 := by push_cast [M]; ring
+    have hM_eq : (M : ℝ) = (2 : ℝ) ^ 75 * (K : ℝ) ^ 2 := by push_cast [M, C75]; ring
+    have hcoef : (4 : ℝ) * 4096 * (2 : ℝ) ^ 60 ≤ (2 : ℝ) ^ 75 := by norm_num
     calc 4 * Real.exp 6 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 6
-        ≤ 4 * 729 * ((2 : ℝ) ^ 60 * (K : ℝ)) := by gcongr
-      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) := by norm_num; linarith [show (0 : ℝ) ≤ K by positivity]
+        ≤ 4 * 4096 * ((2 : ℝ) ^ 60 * (K : ℝ)) := by gcongr
+      _ = (4 * 4096 * (2 : ℝ) ^ 60) * (K : ℝ) := by ring
+      _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) := mul_le_mul_of_nonneg_right hcoef (by positivity)
       _ ≤ (2 : ℝ) ^ 75 * (K : ℝ) * ((K : ℝ) * h) :=
           le_mul_of_one_le_right (by positivity) hKh
       _ = (M : ℝ) * h := by rw [hM_eq]; ring

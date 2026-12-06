@@ -48,7 +48,6 @@ lemma prime_not_dvd_totient_of_lt {p m : ℕ} (hp : p.Prime) (hm : 0 < m)
         (hq_prime.coprime_iff_not_dvd.mpr hq_not_dvd_r).pow_left k
       have hphi_eq : φ m = q ^ (k - 1) * (q - 1) * φ r := by
         rw [← hm_eq, Nat.totient_mul hcop, Nat.totient_prime_pow hq_prime hk_pos]
-        ring
       rw [hphi_eq]
       have hnot_qk : ¬ p ∣ q ^ (k - 1) := by
         intro h
@@ -70,7 +69,8 @@ lemma prime_not_dvd_totient_of_lt {p m : ℕ} (hp : p.Prime) (hm : 0 < m)
           _ = m := hm_eq
       have hr_dvd_m : r ∣ m := ⟨q ^ k, by linarith [hm_eq]⟩
       have hr_lt : ∀ s ∈ r.primeFactors, s < p := fun s hs =>
-        hlt s (Nat.primeFactors_mono hr_dvd_m hs)
+        hlt s (Nat.mem_primeFactors.mpr
+          ⟨Nat.prime_of_mem_primeFactors hs, dvd_trans (Nat.dvd_of_mem_primeFactors hs) hr_dvd_m, hm.ne'⟩)
       have hnot_phir : ¬ p ∣ φ r := ih r hr_lt_m hr_pos hr_lt
       intro hdvd
       rcases hp.dvd_mul.mp hdvd with h12 | h3
@@ -108,7 +108,6 @@ theorem largest_prime_le_denom_of_totient_eq {n a b : ℕ} (hn : 1 ≤ n) (hb : 
     (hp_prime.coprime_iff_not_dvd.mpr hp_not_dvd_r).pow_left k
   have hphi_eq : φ n = p ^ (k - 1) * (p - 1) * φ r := by
     rw [← hn_eq, Nat.totient_mul hcop, Nat.totient_prime_pow hp_prime hk_pos]
-    ring
   have hnat_eq : b * φ n = a * n := by
     have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
     have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast (by omega : b ≠ 0)
@@ -129,7 +128,8 @@ theorem largest_prime_le_denom_of_totient_eq {n a b : ℕ} (hn : 1 ≤ n) (hb : 
     exact (Nat.mul_dvd_mul_iff_left hpk1_pos).mp hpk_dvd_lhs
   have hr_dvd_n : r ∣ n := ⟨p ^ k, by linarith [hn_eq]⟩
   have hr_lt : ∀ s ∈ r.primeFactors, s < p := fun s hs => by
-    have hs_mem : s ∈ n.primeFactors := Nat.primeFactors_mono hr_dvd_n hs
+    have hs_mem : s ∈ n.primeFactors := Nat.mem_primeFactors.mpr
+      ⟨Nat.prime_of_mem_primeFactors hs, dvd_trans (Nat.dvd_of_mem_primeFactors hs) hr_dvd_n, by omega⟩
     have hs_le : s ≤ p := Finset.le_max' _ s hs_mem
     have hs_ne : s ≠ p := by
       intro hsp; subst hsp
@@ -200,7 +200,7 @@ theorem dist_le_iff_lt {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f) {c : 
   set S_le : Set ℕ := {n : ℕ | (φ n : ℝ) ≤ c * (n : ℝ)}
   have hlt_dens : HasDensity S_lt (f c) := hf c hc
   have heq_dens : HasDensity S_eq 0 := totient_fiber_hasDensity_zero c
-  have hsub_lt : S_lt ⊆ S_le := fun n hn => le_of_lt hn
+  have hsub_lt : S_lt ⊆ S_le := fun _ hn => le_of_lt (Set.mem_setOf_eq.mp hn)
   have hsub_union : S_le ⊆ S_lt ∪ S_eq ∪ {0} := by
     intro n hn
     by_cases hn0 : n = 0
