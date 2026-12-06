@@ -43,7 +43,7 @@
 - [x] Target 21A: Prove `f` has infinite left-Dini derivative (`∀ C > 0, ∃ h > 0, (f(φ(m)/m) - f(φ(m)/m - h)) / h > C`) quantitatively at every totient ratio `φ(m)/m` and at `x = 1` (`quantitative_dini_blowup.lean`)
 - [x] Target 22A: Prove `f` has strictly positive lower density mass in every non-empty open interval `(a, b) ⊆ [0, 1]` (`quantitative_interval_mass.lean`)
 - [x] Target 23A: Prove `f` is nowhere locally Lipschitz on `[0, 1]` (`no_lipschitz_anywhere.lean`)
-- [ ] Target 24A: Restore `README.md` with full 24-module verified index and clear open-gap summary
+- [x] Target 24A: Restore `README.md` with full 24-module verified index and clear open-gap summary
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)

@@ -73,7 +73,7 @@ theorem not_lipschitzOnWith_any_interval {f : ℝ → ℝ} (hf : IsDistributionO
   have hbound := hLip.dist_le_mul v hv_mem u hu_mem
   rw [Real.dist_eq, Real.dist_eq] at hbound
   have hfv_ge : 0 ≤ f v - f u := by
-    have : f u ≤ f v := (dist_mono hf) ⟨ha, by linarith⟩ ⟨by linarith, hb⟩ (le_of_lt huv)
+    have : f u ≤ f v := (dist_mono hf) ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (le_of_lt huv)
     linarith
   have hvu_pos : 0 ≤ v - u := by linarith
   rw [abs_of_nonneg hfv_ge, abs_of_nonneg hvu_pos] at hbound

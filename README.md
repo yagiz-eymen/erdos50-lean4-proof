@@ -1,0 +1,40 @@
+# Erdős Problem #50 — Verified Lean 4 Proof Suite
+
+[![Lean 4 Verification CI](https://github.com/yagiz-eymen/erdos50-lean4-proof/actions/workflows/ci.yml/badge.svg)](https://github.com/yagiz-eymen/erdos50-lean4-proof/actions/workflows/ci.yml)
+
+Formal Lean 4 (`v4.33.1`) verification suite for **Erdős Problem #50** ([erdosproblems.com/50](https://www.erdosproblems.com/50), matching the exact definitions in `google-deepmind/formal-conjectures` `FormalConjectures/ErdosProblems/50.lean`).
+
+Every module compiles cleanly with `lake build` and passes strict integrity checks (**0 `sorry`**, **0 `admit`**, **0 `axiom`**, **0 `native_decide`**, no monolithic `import Mathlib`).
+
+## Verified Modules (24 Modules)
+
+### Core Structure, Boundary Behavior & Non-Differentiability
+1. **`proofs/deriv_at_zero.lean`** — Quadratic decay & zero derivative at $x = 0$ (`HasDerivWithinAt f 0 [0,1] 0`).
+2. **`proofs/totient_nondiff.lean`** — Basic structure (`f(0)=0, f(1)=1`, monotonicity) & non-differentiability at every $x = \varphi(m)/m$ and $x = 1$.
+3. **`proofs/comeager_nondiff.lean`** — Density of $\{\varphi(m)/m\}$ in $(0,1)$ & comeager (dense $G_\delta$) non-differentiability.
+4. **`proofs/strict_mono_and_atoms.lean`** — `StrictMonoOn f [0,1]`, $o(1/m^2)$ criterion, and zero density of $S$-smooth fibers.
+5. **`proofs/mertens_exponent.lean`** — Erdős (1932) primorial bound `primorialUpTo n ≤ 4^n` & exponent-1 non-differentiability (`^8`).
+6. **`proofs/boundary_continuity.lean`** — Continuity at $0$ and $1$, logarithmic tail upper bound at $x = 1$, and $1/m \le f(\varphi(m)/m)$.
+7. **`proofs/multi_totient_lower_bound.lean`** — Collective harmonic-mass lower bound over finite sets of $M$-smooth totients.
+8. **`proofs/all_moments_flat_zero.lean`** — All positive integer moments & super-polynomial flatness at $x = 0$.
+9. **`proofs/fiber_density_zero.lean`** — Zero density of all exact totient fibers $\{n \ge 1 : \varphi(n)/n = x\}$ & `<` vs `≤` equivalence.
+10. **`proofs/prime_tail_markov.lean`** — Markov prime-tail bound & two-sided logarithmic lower tail at $x = 1$.
+11. **`proofs/master_bridge.lean`** — Unified master summary (`erdos_50_master_summary`) for Modules 1–10.
+
+### Decomposition of the Remaining Open Gap & Sharpened `^2` / `^3` Suite
+12. **`proofs/dyadic_covering_criterion.lean`** — Necessary harmonic-mass upper bound at any differentiable point.
+13. **`proofs/badly_approx_reduction.lean`** — Reduction of any hypothetical counterexample to `IsReducedBadlyApprox`.
+14. **`proofs/right_increment_barrier.lean`** — Right-increment & symmetric two-sided multi-totient lower bounds.
+15. **`proofs/smooth_totient_counting.lean`** — Logarithmic growth of $M$-smooth harmonic weight ($\ge \frac{1 + \lfloor\log_2 M\rfloor/2}{4}$).
+16. **`proofs/erdos_50_conditional_bridge.lean`** — Conditional full closure (`erdos_50_conditional_full_closure`).
+17. **`proofs/mertens_log_sharpen.lean`** — Sharpened Mertens primorial lower bound: exponent `^6` → **`^2`** and `exp(-6)` → **`exp(-3)`**.
+18. **`proofs/sharpened_approx_reduction.lean`** — Sharpened right-approximation barrier: `(log₂ m + 2)^8` → **`(log₂ m + 2)^3`** (`IsReducedBadlyApproxSharp`).
+19. **`proofs/sharpened_multi_totient.lean`** — Sharpened `(log₂ M + 1)^2` multi-totient bridge & conditional closure (`erdos_50_conditional_full_closure_sharpened`).
+20. **`proofs/sharpened_boundary_tail.lean`** — Sharpened `O(1 / log^2(1/h))` lower tail at $x = 1$.
+21. **`proofs/master_bridge_v2.lean`** — Unified v2 master bridge (`erdos_50_master_v2_summary`).
+22. **`proofs/quantitative_dini_blowup.lean`** — Quantitative $+\infty$ left-Dini derivative blow-up at every $\varphi(m)/m$ and at $x = 1$.
+23. **`proofs/quantitative_interval_mass.lean`** — Explicit positive lower bound on $f(b) - f(a)$ for every $0 \le a < b \le 1$.
+24. **`proofs/no_lipschitz_anywhere.lean`** — Proof that $f$ is nowhere locally Lipschitz on any open subinterval $(a, b) \subseteq [0, 1]$.
+
+## Open Conjecture Status
+The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
