@@ -64,5 +64,20 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 11. **`proofs/master_bridge.lean`** — Unified master interface:
     - `erdos_50_master_summary`: Combines all 10 proof modules into a single theorem against `IsDistributionOfPhiRatio f`
 
+12. **`proofs/dyadic_covering_criterion.lean`** — Necessary harmonic-mass upper bound at differentiable points:
+    - `harmonic_mass_le_of_hasDerivWithinAt`: Any differentiable point `x ∈ (0, 1]` bounds `∑_{m ∈ T} 1/m ≤ 4 max(1, y+1) e^6 h (⌊log₂ M⌋ + 1)^6`
+
+13. **`proofs/badly_approx_reduction.lean`** — Exact counterexample reduction:
+    - `counterexample_reduction`: Any counterexample `(x, y)` with `y > 0` must lie in `(0, 1)`, avoid all `φ(m)/m`, and avoid `1 / (m (⌊log₂ m⌋ + 2)^8)` right-approximations
+
+14. **`proofs/right_increment_barrier.lean`** — Right-increment & symmetric two-sided barrier:
+    - `dist_right_increment_multi_totient_mertens` & `dist_symmetric_increment_multi_totient_mertens`: Symmetric two-sided collective-mass lower bounds on `f(x+h) - f(x)` and `f(x+h) - f(x-h)`
+
+15. **`proofs/smooth_totient_counting.lean`** — Logarithmic growth of `M`-smooth harmonic weight:
+    - `prod_one_add_inv_prime_ge` & `sum_inv_squarefree_smooth_ge`: `∑_{m ∈ S} 1/m ≥ (1 + ⌊log₂ M⌋ / 2) / 4`
+
+16. **`proofs/erdos_50_conditional_bridge.lean`** — Conditional full closure & exact open-gap isolation:
+    - `erdos_50_conditional_full_closure`: Proves `¬ ∃ x ∈ [0, 1], ∃ y > 0, HasDerivWithinAt f y [0, 1] x` modulo `TwoSidedCollectiveMassHypothesis` on `IsReducedBadlyApprox`
+
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem in analytic number theory. This repository formalizes unconditional, machine-checked building blocks without `sorry` or hidden assumptions.
