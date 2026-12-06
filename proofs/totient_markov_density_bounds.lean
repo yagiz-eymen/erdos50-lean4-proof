@@ -86,7 +86,8 @@ theorem dist_le_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
         ≤ (((1 / 2 : ℝ) * (N : ℝ)) / (1 - c)) / ((N + 1 : ℕ) : ℝ) :=
           div_le_div_of_nonneg_right h_A_le (le_of_lt hN1_pos)
       _ = ((N : ℝ) / ((N : ℝ) + 1)) * (1 / (2 * (1 - c))) := by
-          push_cast; ring
+          have h1c_ne : 1 - c ≠ 0 := ne_of_gt h1c
+          push_cast; field_simp; ring
       _ ≤ 1 * (1 / (2 * (1 - c))) := by
           apply mul_le_mul_of_nonneg_right
           · rw [div_le_one (by positivity)]; linarith
@@ -107,13 +108,16 @@ theorem dist_ge_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
   have h_lb_lim : Tendsto (fun N : ℕ =>
       (1 - 2 / (3 * c)) - (1 - 2 / (3 * c) + 1 / c) * ((1 : ℝ) / ((N : ℝ) + 1)))
       atTop (𝓝 (1 - 2 / (3 * c))) := by
-    have h0 := tendsto_const_nhds (x := (1 - 2 / (3 * c) + 1 / c))
+    have h0 : Tendsto (fun _ : ℕ => (1 - 2 / (3 * c) + 1 / c)) atTop
+        (𝓝 (1 - 2 / (3 * c) + 1 / c)) := tendsto_const_nhds
     have h1 : Tendsto (fun N : ℕ => (1 : ℝ) / ((N : ℝ) + 1)) atTop (𝓝 0) :=
       tendsto_one_div_add_atTop_nhds_zero_nat
     have hmul : Tendsto (fun N : ℕ => (1 - 2 / (3 * c) + 1 / c) * ((1 : ℝ) / ((N : ℝ) + 1)))
         atTop (𝓝 0) := by
       simpa using h0.mul h1
-    simpa using (tendsto_const_nhds (x := (1 - 2 / (3 * c)))).sub hmul
+    have hc_const : Tendsto (fun _ : ℕ => (1 - 2 / (3 * c))) atTop (𝓝 (1 - 2 / (3 * c))) :=
+      tendsto_const_nhds
+    simpa using hc_const.sub hmul
   have h_bound : ∀ N : ℕ,
       (1 - 2 / (3 * c)) - (1 - 2 / (3 * c) + 1 / c) * ((1 : ℝ) / ((N : ℝ) + 1)) ≤
         partialDensity {k : ℕ | (φ k : ℝ) < c * k} Set.univ (N + 1) := by
@@ -121,8 +125,17 @@ theorem dist_ge_markov {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
     rw [partialDensity_lt_eq_card_div]
     set A : Finset ℕ := (Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k)
     set B : Finset ℕ := (Finset.Icc 1 N).filter (fun k => ¬ ((φ k : ℝ) < c * k))
+    have h_disj : Disjoint A B := by
+      rw [Finset.disjoint_left]
+      intro x hxA hxB
+      simp only [A, B, Finset.mem_filter] at hxA hxB
+      exact hxB.2 hxA.2
+    have h_union : A ∪ B = Finset.Icc 1 N := by
+      ext x
+      simp only [A, B, Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
+      tauto
     have h_card_add : A.card + B.card = N := by
-      rw [Finset.filter_card_add_filter_neg_card_eq_card, Nat.card_Icc]
+      rw [← Finset.card_union_of_disjoint h_disj, h_union, Nat.card_Icc]
       omega
     have h_B_mul : (B.card : ℝ) * c ≤ ∑ n ∈ B, (φ n : ℝ) / (n : ℝ) := by
       have h_le : ∑ _n ∈ B, c ≤ ∑ n ∈ B, (φ n : ℝ) / (n : ℝ) := by
