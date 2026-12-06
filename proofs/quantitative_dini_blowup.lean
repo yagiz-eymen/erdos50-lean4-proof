@@ -124,10 +124,10 @@ theorem left_dini_blowup_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     have h1 : 8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2 ≤ (K0 : ℝ) := by
       have hceil : 8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2 ≤
           (Nat.ceil (8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2) : ℝ) := Nat.le_ceil _
-      have hK0_ge : (Nat.ceil (8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2) : ℝ) + 1 ≤ (K0 : ℝ) := by
+      have hK0_ge : (Nat.ceil (8 * (C + 1) * (m : ℝ) * 64 * 4 * (A : ℝ) ^ 2) : ℝ) + 10 = (K0 : ℝ) := by
         rw [hK0_def]
         push_cast
-        linarith
+        ring
       linarith
     have h2 : 4 * K0 < 2 ^ (K0 + 5) := by
       have hk_le : K0 + 1 ≤ 2 ^ K0 := Nat.lt_pow_self (by norm_num)

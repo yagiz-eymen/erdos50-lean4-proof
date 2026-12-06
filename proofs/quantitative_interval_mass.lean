@@ -48,7 +48,6 @@ theorem interval_mass_explicit_lb {f : ℝ → ℝ} (hf : IsDistributionOfPhiRat
   have ha'_le1 : a' ≤ 1 := by linarith
   have hfa : f a ≤ f a' := (dist_mono hf) ⟨ha, by linarith⟩ ⟨by linarith, ha'_le1⟩ ha_le_a'
   have hfb : f x ≤ f b := (dist_mono hf) ⟨by linarith, by linarith⟩ ⟨by linarith, hb⟩ (le_of_lt hx_lt_b)
-  rw [ha''_eq]
   linarith
 
 end Erdos50.QuantitativeIntervalMass
