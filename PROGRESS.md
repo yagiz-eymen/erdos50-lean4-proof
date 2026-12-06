@@ -32,6 +32,7 @@
 - `proofs/quantitative_dini_blowup.lean`: `left_dini_blowup_at_totient`, `left_dini_blowup_at_one`
 - `proofs/quantitative_interval_mass.lean`: `interval_mass_explicit_lb`
 - `proofs/no_lipschitz_anywhere.lean`: `no_lipschitz_on_any_interval`, `not_lipschitzOnWith_any_interval`
+- `proofs/totient_double_log_lb.lean`: `totient_div_ge_of_smooth`, `totient_div_ge_double_log` (`φ(n)/n ≥ exp(-3)/(4*(log₂(2*log₂ n + 2)+1)^2)`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -44,6 +45,7 @@
 - [x] Target 22A: Prove `f` has strictly positive lower density mass in every non-empty open interval `(a, b) ⊆ [0, 1]` (`quantitative_interval_mass.lean`)
 - [x] Target 23A: Prove `f` is nowhere locally Lipschitz on `[0, 1]` (`no_lipschitz_anywhere.lean`)
 - [x] Target 24A: Restore `README.md` with full 24-module verified index and clear open-gap summary
+- [x] Target 25A: Prove elementary double-logarithmic lower bound `φ(n)/n ≫ 1 / (log₂(log₂ n))^2` for all `n ≥ 1` (`totient_double_log_lb.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)
