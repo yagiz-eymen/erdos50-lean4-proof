@@ -109,7 +109,11 @@ theorem left_dini_blowup_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
       16 * (A : ℝ) ^ 2 * ((2 ^ (K0 + 5) : ℕ) : ℝ) := by
     have hnat1 : (Nat.log 2 M + 1) ^ 2 ≤ (A + k) ^ 2 := Nat.pow_le_pow_left hlogM_le 2
     have hsq_Ak : (A + k) ^ 2 ≤ 2 * (A ^ 2 + k ^ 2) := by nlinarith [sq_nonneg ((A : ℤ) - k)]
-    have hnat2 : (A + k) ^ 2 ≤ 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) := by omega
+    have hnat2 : (A + k) ^ 2 ≤ 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) := by
+      calc (A + k) ^ 2 ≤ 2 * (A ^ 2 + k ^ 2) := hsq_Ak
+        _ = 2 * A ^ 2 + 2 * k ^ 2 := by ring
+        _ ≤ 2 * A ^ 2 + 2 * (8 * 2 ^ (K0 + 5)) := Nat.add_le_add_left (Nat.mul_le_mul_left 2 hk_sq_le) _
+        _ = 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) := by ring
     have hnat3 : 2 * A ^ 2 + 16 * 2 ^ (K0 + 5) ≤ 16 * A ^ 2 * 2 ^ (K0 + 5) := by
       have hA1 : 1 ≤ A := by omega
       have hA2 : 1 ≤ A ^ 2 := Nat.one_le_pow 2 A hA1
@@ -125,7 +129,7 @@ theorem left_dini_blowup_at_totient {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
       linarith
     have h2 : 4 * K0 < 2 ^ (K0 + 5) := by
       have hk_le : K0 + 1 ≤ 2 ^ K0 := Nat.lt_pow_self (by norm_num)
-      have h32 : 2 ^ (K0 + 5) = 32 * 2 ^ K0 := by rw [pow_add]; norm_num
+      have h32 : 2 ^ (K0 + 5) = 32 * 2 ^ K0 := by rw [pow_add]; norm_num; ring
       omega
     have h2R : (4 : ℝ) * (K0 : ℝ) < ((2 ^ (K0 + 5) : ℕ) : ℝ) := by exact_mod_cast h2
     linarith
@@ -184,7 +188,7 @@ theorem left_dini_blowup_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio
       have h2_lt : 2 < 2 ^ k := by
         have : 2 ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
-      have h4 : 2 ^ (k + 2) = 4 * 2 ^ k := by rw [pow_add]; norm_num
+      have h4 : 2 ^ (k + 2) = 4 * 2 ^ k := by rw [pow_add]; norm_num; ring
       omega
     exact Nat.le_of_lt_succ (Nat.log_lt_of_lt_pow (by positivity) hlt)
   have hden_le : ((33 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 2 ≤
@@ -193,13 +197,17 @@ theorem left_dini_blowup_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio
     have h2 : (35 + 2 * k) ^ 2 ≤ 2 * (35 ^ 2 + (2 * k) ^ 2) := by nlinarith [sq_nonneg ((35 : ℤ) - 2 * k)]
     have h3 : k = 2 * (K0 + 10) := by omega
     have h4 : (K0 + 10) ^ 2 ≤ 2 * 2 ^ (K0 + 10) := sq_le_two_mul_two_pow' (K0 + 10)
-    have h5 : (2 * k) ^ 2 ≤ 32 * 2 ^ (K0 + 10) := by rw [h3]; nlinarith
-    have h6 : 2 * (35 ^ 2 + 32 * 2 ^ (K0 + 10)) ≤ 128 * 2 ^ (K0 + 10) := by
+    have h5 : (2 * k) ^ 2 ≤ 32 * 2 ^ (K0 + 10) := by
+      rw [h3]
+      calc (2 * (2 * (K0 + 10))) ^ 2 = 16 * (K0 + 10) ^ 2 := by ring
+        _ ≤ 16 * (2 * 2 ^ (K0 + 10)) := Nat.mul_le_mul_left 16 h4
+        _ = 32 * 2 ^ (K0 + 10) := by ring
+    have h6 : 2 * (35 ^ 2 + (2 * k) ^ 2) ≤ 128 * 2 ^ (K0 + 10) := by
       have h2pow : 2 ^ 10 ≤ 2 ^ (K0 + 10) := Nat.pow_le_pow_right (by norm_num) (by omega)
       have h35 : 2 * 35 ^ 2 ≤ 36 * 2 ^ 10 := by norm_num
-      nlinarith
+      omega
     have h128 : (33 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2)) ^ 2 ≤ 128 * 2 ^ (K0 + 10) :=
-      le_trans (Nat.pow_le_pow_left h1 2) (le_trans h2 (by omega))
+      le_trans (Nat.pow_le_pow_left h1 2) (le_trans h2 h6)
     exact_mod_cast h128
   have h128K : 128 * (4 * 64 * (C + 1)) < ((2 ^ (K0 + 10) : ℕ) : ℝ) := by
     have hceil : 4 * 64 * (C + 1) ≤ (K0 : ℝ) := by

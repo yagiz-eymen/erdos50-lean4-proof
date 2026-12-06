@@ -25,19 +25,27 @@ theorem interval_mass_explicit_lb {f : ℝ → ℝ} (hf : IsDistributionOfPhiRat
       let x : ℝ := (φ m : ℝ) / (m : ℝ)
       let M : ℕ := max m (Nat.ceil (2 * x / (x - a)) + 1)
       Real.exp (-3) / (4 * (m : ℝ) * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 2) ≤ f b - f a := by
-  set a' : ℝ := max a (b / 2)
-  have ha'_pos : 0 < a' := lt_of_lt_of_le (by linarith) (le_max_right a (b / 2))
-  have ha'_lt : a' < b := max_lt hab (by linarith)
-  obtain ⟨m, hm1, hma', hmb⟩ := totient_values_dense_Ioo ha'_pos ha'_lt hb 1
-  have hma : a < (φ m : ℝ) / (m : ℝ) := lt_of_le_of_lt (le_max_left a (b / 2)) hma'
+  set b' : ℝ := (a + b) / 2
+  set a' : ℝ := max a (b' / 2)
+  have hb'_lt : b' < 1 := by dsimp [b']; linarith
+  have hab' : a < b' := by dsimp [b']; linarith
+  have ha'_pos : 0 < a' := lt_of_lt_of_le (by dsimp [b']; linarith) (le_max_right a (b' / 2))
+  have ha'_lt : a' < b' := max_lt hab' (by dsimp [b']; linarith)
+  obtain ⟨m, hm1, hma', hmb'⟩ := totient_values_dense_Ioo ha'_pos ha'_lt hb'_lt 1
+  have hma : a < (φ m : ℝ) / (m : ℝ) := lt_of_le_of_lt (le_max_left a (b' / 2)) hma'
+  have hmb : (φ m : ℝ) / (m : ℝ) < b := lt_trans hmb' (by dsimp [b']; linarith)
   refine ⟨m, hm1, hma, hmb, ?_⟩
   intro x M
+  have hx_lt_b : x < b := hmb
   have hh0 : 0 < x - a := sub_pos.mpr hma
-  have hhx : x - a < x := by linarith
+  have hhx : x - a < x := by
+    have : 0 ≤ a := ha
+    linarith
   have hinc := dist_left_increment_mertens_sq_lb hf hm1 hh0 hhx
+  dsimp only at hinc
   have hx_sub : x - (x - a) = a := by ring
   rw [hx_sub] at hinc
-  have hfb : f x ≤ f b := (dist_mono hf) ⟨by linarith, by linarith⟩ ⟨by linarith, hb⟩ (le_of_lt hmb)
+  have hfb : f x ≤ f b := (dist_mono hf) ⟨by linarith, by linarith⟩ ⟨ha, hb⟩ (le_of_lt hx_lt_b)
   linarith
 
 end Erdos50.QuantitativeIntervalMass
