@@ -35,6 +35,7 @@
 - `proofs/totient_double_log_lb.lean`: `totient_div_ge_of_smooth`, `totient_div_ge_double_log` (`φ(n)/n ≥ exp(-3)/(4*(log₂(2*log₂ n + 2)+1)^2)`)
 - `proofs/totient_double_log_decay.lean`: `no_totient_lt_of_double_log_le`, `min_n_of_totient_lt_double_exp`
 - `proofs/master_bridge_v3.lean`: `erdos_50_master_v3_summary`
+- `proofs/totient_mean_value.lean`: `sum_totient_div_le`, `sum_one_sub_totient_div_le`, `sum_totient_div_ge` (`2/5 * N ≤ ∑ φ(n)/n ≤ 3/4 * N + 1`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -50,6 +51,7 @@
 - [x] Target 25A: Prove elementary double-logarithmic lower bound `φ(n)/n ≫ 1 / (log₂(log₂ n))^2` for all `n ≥ 1` (`totient_double_log_lb.lean`)
 - [x] Target 26A: Prove doubly-exponential lower bound on smallest `n` with `φ(n)/n < c` (`totient_double_log_decay.lean`)
 - [x] Target 26B: Unify full 27-module suite in `master_bridge_v3.lean`
+- [x] Target 27A: Prove elementary two-sided mean-value bounds `(2/5) * N ≤ ∑ φ(n)/n ≤ (3/4) * N + 1` (`totient_mean_value.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)
