@@ -1,0 +1,157 @@
+import proofs.totient_mean_value_sharpen
+
+/-!
+# Erdős Problem #50 (Target 29A): Sharpened `(1/2) * N` Mean-Value Lower Bound
+
+Tightens `sum_totient_div_ge` from `proofs/totient_mean_value.lean` (`2/5 → 1/2`) using
+primes `{2, 3, 5, 7, 11, 13, 17, 19}` and `sum_inv_sq_Icc_le 19 N`:
+1. `sum_one_sub_totient_div_le_half`: `∑ n ∈ Finset.Icc 1 N, (1 - (φ n : ℝ) / n) ≤ (1 / 2) * N`.
+2. `sum_totient_div_ge_half`: `(1 / 2) * N ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / n`.
+3. `sum_totient_div_sandwich`: `(1 / 2) * N ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / n ≤ (2 / 3) * N + 1`
+   (an elementary `[1/2, 2/3]` bracket around `6 / π^2 ≈ 0.6079`).
+-/
+
+namespace Erdos50.TotientMeanValueLowerSharpen
+
+open Filter Set Finset Topology Erdos50 Erdos50.PrimeTailMarkov
+  Erdos50.TotientMeanValue Erdos50.TotientMeanValueSharpen
+open scoped Nat
+
+/-- **Sharpened Mean-Value Tail Upper Bound**:
+`∑ n ∈ Finset.Icc 1 N, (1 - (φ n : ℝ) / n) ≤ (1 / 2) * N`. -/
+theorem sum_one_sub_totient_div_le_half (N : ℕ) :
+    ∑ n ∈ Finset.Icc 1 N, (1 - (φ n : ℝ) / (n : ℝ)) ≤ (1 / 2 : ℝ) * (N : ℝ) := by
+  set S := Finset.Icc 1 N
+  have hle1 : ∑ n ∈ S, (1 - (φ n : ℝ) / (n : ℝ)) ≤
+      ∑ n ∈ S, ∑ p ∈ n.primeFactors, (1 : ℝ) / (p : ℝ) :=
+    Finset.sum_le_sum fun n hn => one_sub_totient_div_le_sum (Finset.mem_Icc.mp hn).1
+  set P := (Finset.Icc 1 N).filter Nat.Prime
+  have hsub_pf : ∀ n ∈ S, n.primeFactors ⊆ P := fun n hn p hp =>
+    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
+      ⟨(Nat.prime_of_mem_primeFactors hp).one_le,
+        le_trans (Nat.le_of_dvd (Finset.mem_Icc.mp hn).1 (Nat.dvd_of_mem_primeFactors hp))
+          (Finset.mem_Icc.mp hn).2⟩,
+      Nat.prime_of_mem_primeFactors hp⟩
+  have hle2 : ∑ n ∈ S, ∑ p ∈ n.primeFactors, (1 : ℝ) / (p : ℝ) ≤
+      ∑ n ∈ S, ∑ p ∈ P, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) := by
+    refine Finset.sum_le_sum fun n hn => ?_
+    rw [← Finset.sum_filter]
+    have hsub' : n.primeFactors ⊆ P.filter (fun p => p ∣ n) := fun p hp =>
+      Finset.mem_filter.mpr ⟨hsub_pf n hn hp, Nat.dvd_of_mem_primeFactors hp⟩
+    exact Finset.sum_le_sum_of_subset_of_nonneg hsub' (fun _ _ _ => by positivity)
+  have hswap : ∑ n ∈ S, ∑ p ∈ P, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) =
+      ∑ p ∈ P, ∑ n ∈ S, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) := Finset.sum_comm
+  have hle3 : ∑ p ∈ P, ∑ n ∈ S, (if p ∣ n then (1 : ℝ) / (p : ℝ) else 0) ≤
+      ∑ p ∈ P, (N : ℝ) / (p : ℝ) ^ 2 := by
+    refine Finset.sum_le_sum fun p hp => ?_
+    have hp_prime : p.Prime := (Finset.mem_filter.mp hp).2
+    have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp_prime.pos
+    rw [← Finset.sum_filter]
+    simp only [Finset.sum_const, nsmul_eq_mul]
+    have hcard_dvd : (S.filter (fun n => p ∣ n)).card ≤ N / p := by
+      have hsub_mult : S.filter (fun n => p ∣ n) ⊆
+          (Finset.Icc 1 (N / p)).image (fun k => p * k) := by
+        intro n hn
+        have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1
+        obtain ⟨k, rfl⟩ := (Finset.mem_filter.mp hn).2
+        refine Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
+        · exact Nat.pos_of_ne_zero (fun hk0 => by rw [hk0, mul_zero] at hn_Icc; omega)
+        · exact Nat.le_div_iff_mul_le hp_prime.pos |>.mpr (by linarith [hn_Icc.2])
+      exact le_trans (Finset.card_le_card hsub_mult) (le_trans Finset.card_image_le (by simp))
+    have hcardR : ((S.filter (fun n => p ∣ n)).card : ℝ) ≤ (N : ℝ) / (p : ℝ) := by
+      have h1 : ((S.filter (fun n => p ∣ n)).card : ℝ) ≤ ((N / p : ℕ) : ℝ) := by exact_mod_cast hcard_dvd
+      have h2 : ((N / p : ℕ) : ℝ) ≤ (N : ℝ) / (p : ℝ) := by
+        rw [le_div_iff₀ hp_pos]; exact_mod_cast Nat.div_mul_le_self N p
+      exact le_trans h1 h2
+    calc ((S.filter (fun n => p ∣ n)).card : ℝ) * ((1 : ℝ) / (p : ℝ))
+        ≤ ((N : ℝ) / (p : ℝ)) * ((1 : ℝ) / (p : ℝ)) := mul_le_mul_of_nonneg_right hcardR (by positivity)
+      _ = (N : ℝ) / (p : ℝ) ^ 2 := by ring
+  set Q8 : Finset ℕ := {2, 3, 5, 7, 11, 13, 17, 19}
+  have hsum_P_sq : ∑ p ∈ P, (1 : ℝ) / (p : ℝ) ^ 2 ≤ 1 / 2 := by
+    have hsub_P : P ⊆ Q8 ∪ Finset.Icc 20 N := by
+      intro p hp
+      have hp' := Finset.mem_filter.mp hp
+      have hp_Icc := Finset.mem_Icc.mp hp'.1
+      have hp_prime := hp'.2
+      rw [Finset.mem_union]
+      by_cases hp19 : p ≤ 19
+      · left
+        have hp2 := hp_prime.two_le
+        have hcas : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 := by
+          rcases (by omega : p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5 ∨ p = 6 ∨ p = 7 ∨ p = 8 ∨ p = 9 ∨
+              p = 10 ∨ p = 11 ∨ p = 12 ∨ p = 13 ∨ p = 14 ∨ p = 15 ∨ p = 16 ∨ p = 17 ∨ p = 18 ∨ p = 19) with
+            rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inl rfl)
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inl rfl))
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+          · exact absurd hp_prime (by decide)
+          · exact absurd hp_prime (by decide)
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+          · exact absurd hp_prime (by decide)
+          · exact absurd hp_prime (by decide)
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
+          · exact absurd hp_prime (by decide)
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
+        rcases hcas with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [Q8]
+      · right; exact Finset.mem_Icc.mpr ⟨by omega, hp_Icc.2⟩
+    have h1 : ∑ p ∈ P, (1 : ℝ) / (p : ℝ) ^ 2 ≤
+        ∑ k ∈ Q8 ∪ Finset.Icc 20 N, (1 : ℝ) / (k : ℝ) ^ 2 :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub_P (fun _ _ _ => by positivity)
+    have hdisj : Disjoint Q8 (Finset.Icc 20 N) := by
+      rw [Finset.disjoint_left]
+      intro x hx1 hx2
+      have h2 := (Finset.mem_Icc.mp hx2).1
+      simp only [Q8, Finset.mem_insert, Finset.mem_singleton] at hx1
+      omega
+    rw [Finset.sum_union hdisj] at h1
+    have hsmall : ∑ k ∈ Q8, (1 : ℝ) / (k : ℝ) ^ 2 ≤ 445 / 1000 := by
+      simp only [Q8]
+      have hnodup : ({2, 3, 5, 7, 11, 13, 17, 19} : Finset ℕ).sum (fun k => (1 : ℝ) / (k : ℝ) ^ 2) =
+          1 / 4 + 1 / 9 + 1 / 25 + 1 / 49 + 1 / 121 + 1 / 169 + 1 / 289 + 1 / 361 := by
+        norm_num
+      rw [hnodup]
+      have h121 : (1 : ℝ) / 121 ≤ 1 / 120 := by norm_num
+      have h169 : (1 : ℝ) / 169 ≤ 1 / 160 := by norm_num
+      have h289 : (1 : ℝ) / 289 ≤ 1 / 280 := by norm_num
+      have h361 : (1 : ℝ) / 361 ≤ 1 / 360 := by norm_num
+      have hA : (1 : ℝ) / 4 + 1 / 9 + 1 / 25 + 1 / 49 ≤ 422 / 1000 := by norm_num
+      have hB : (1 : ℝ) / 120 + 1 / 160 + 1 / 280 + 1 / 360 ≤ 23 / 1000 := by norm_num
+      linarith
+    have htail := sum_inv_sq_Icc_le 19 N (by norm_num)
+    have h19 : (1 : ℝ) / ((19 : ℕ) : ℝ) ≤ 53 / 1000 := by norm_num
+    linarith
+  have hle4 : ∑ p ∈ P, (N : ℝ) / (p : ℝ) ^ 2 ≤ (1 / 2 : ℝ) * (N : ℝ) := by
+    have hfactor : ∑ p ∈ P, (N : ℝ) / (p : ℝ) ^ 2 = (N : ℝ) * ∑ p ∈ P, (1 : ℝ) / (p : ℝ) ^ 2 := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ => by ring
+    rw [hfactor]
+    calc (N : ℝ) * ∑ p ∈ P, (1 : ℝ) / (p : ℝ) ^ 2 ≤ (N : ℝ) * (1 / 2 : ℝ) :=
+          mul_le_mul_of_nonneg_left hsum_P_sq (Nat.cast_nonneg N)
+      _ = (1 / 2 : ℝ) * (N : ℝ) := by ring
+  linarith
+
+/-- **Sharpened Mean-Value Lower Bound**:
+`(1 / 2) * N ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / n`. -/
+theorem sum_totient_div_ge_half (N : ℕ) :
+    (1 / 2 : ℝ) * (N : ℝ) ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) := by
+  have h1 := sum_one_sub_totient_div_le_half N
+  have h2 : ∑ n ∈ Finset.Icc 1 N, (1 - (φ n : ℝ) / (n : ℝ)) =
+      (N : ℝ) - ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) := by
+    rw [Finset.sum_sub_distrib]
+    simp [Finset.sum_const]
+  linarith
+
+/-- **Elementary `[1/2, 2/3]` Mean-Value Sandwich around `6 / π^2`**:
+`(1 / 2) * N ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / n ≤ (2 / 3) * N + 1`. -/
+theorem sum_totient_div_sandwich (N : ℕ) :
+    (1 / 2 : ℝ) * (N : ℝ) ≤ ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) ∧
+      ∑ n ∈ Finset.Icc 1 N, (φ n : ℝ) / (n : ℝ) ≤ (2 / 3 : ℝ) * (N : ℝ) + 1 :=
+  ⟨sum_totient_div_ge_half N, sum_totient_div_le_two_thirds N⟩
+
+end Erdos50.TotientMeanValueLowerSharpen
