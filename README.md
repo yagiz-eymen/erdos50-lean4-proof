@@ -45,6 +45,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 32. **`proofs/totient_mean_value_sharpen_v2.lean`** — Sharpened `{2, 3, 5}` inclusion-exclusion upper bound $\sum_{n=1}^N \frac{\varphi(n)}{n} \le \frac{16}{25} N + 2$.
 33. **`proofs/totient_markov_density_v2.lean`** — Sharpened Markov density sandwich $1 - \frac{16}{25c} \le f(c) \le \frac{1}{2(1-c)}$ for $c \in (0, 1)$.
 34. **`proofs/totient_mean_value_lower_sharpen_v2.lean`** — Sharpened `[21/40, 16/25]` mean-value sandwich $\frac{21}{40} N \le \sum_{n=1}^N \frac{\varphi(n)}{n} \le \frac{16}{25} N + 2$.
+35. **`proofs/totient_markov_density_v3.lean`** — Sharpened Markov density sandwich $1 - \frac{16}{25c} \le f(c) \le \frac{19}{40(1-c)}$ for $c \in (0, 1)$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
