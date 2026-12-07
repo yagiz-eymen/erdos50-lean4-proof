@@ -54,6 +54,8 @@ private lemma div_totient_sq_eq_prod_one_add {n : ℕ} (hn : 0 < n) :
     have hsp : (p : ℝ) - 1 ≠ 0 := ne_of_gt (h_sub_pos p hp)
     field_simp
     ring
+  have h_prod_sub_ne : (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) ≠ 0 :=
+    ne_of_gt (Finset.prod_pos h_sub_pos)
   have h_lin : (n : ℝ) / (φ n : ℝ) = ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
     rw [h_cast, h_mul]
     field_simp
@@ -71,7 +73,7 @@ private lemma sum_two_div_sub_one_sub_two_le (N : ℕ) :
         2 / 5 - 2 / ((M : ℝ) - 1) := by
     intro M hM
     induction M, hM using Nat.le_induction with
-    | base => simp
+    | base => simp; norm_num
     | succ m hm ih =>
       have h_split : Finset.Icc 7 (m + 1) = insert (m + 1) (Finset.Icc 7 m) := by
         ext x
@@ -408,7 +410,7 @@ theorem dist_le_seven_mul_sq {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
           rw [one_div, lt_div_iff₀ hphi_pos, inv_mul_lt_iff₀ hc_pos]
           linarith [hn.2]
         have h_sq : (1 / c) ^ 2 ≤ ((n : ℝ) / (φ n : ℝ)) ^ 2 :=
-          sq_le_sq' (by positivity) (le_of_lt h_lt)
+          pow_le_pow_left₀ (by positivity) (le_of_lt h_lt) 2
         linarith [show (1 / c : ℝ) ^ 2 = 1 / c ^ 2 by ring]
       calc (A.card : ℝ) / c ^ 2
           = (A.card : ℝ) * (1 / c ^ 2) := by ring
