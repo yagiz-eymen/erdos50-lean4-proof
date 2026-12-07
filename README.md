@@ -55,6 +55,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 42. **`proofs/totient_tail_variance_bounds.lean`** — Quadratic tail moment $\sum_{n=1}^N (1 - \frac{\varphi(n)}{n})^2 \le \frac{1141}{2700} N + 2$, empirical variance $\le \frac{8509}{43200} N + 2$, and $f(c) \le \frac{1141}{2700 (1-c)^2}$.
 43. **`proofs/totient_third_moment_bounds.lean`** — Third-moment sandwich $\frac{9261}{64000} N \le \sum_{n=1}^N \left(\frac{\varphi(n)}{n}\right)^3 \le \frac{1457}{3750} N + 3$ and cubic Markov lower bound $1 - \frac{1457}{3750 c^3} \le f(c)$.
 44. **`proofs/totient_reciprocal_sharpen.lean`** — Sharpened Landau-type reciprocal mean $\sum_{n=1}^N \frac{n}{\varphi(n)} \le \frac{7}{3} N$ (tightening $2 e^2 N \approx 14.78 N$) and $f(c) \le \frac{7}{3} c$.
+45. **`proofs/totient_reciprocal_sq_sharpen.lean`** — Sharp second-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^2 \le 7 N$ (31× tighter than $4 e^4 N \approx 218.4 N$) and $f(c) \le 7 c^2$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
