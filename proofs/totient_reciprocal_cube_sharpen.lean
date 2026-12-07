@@ -279,6 +279,7 @@ theorem sum_div_totient_cube_le_24 (N : ℕ) :
     intro p hp
     have hp_mem : p ∈ P := (Finset.mem_powerset.mp (Finset.mem_filter.mp hT).1) hp
     have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp_mem).2.two_le
+    have : 0 ≤ (p : ℝ) - 1 := by linarith
     have : 0 ≤ 3 * (p : ℝ) ^ 2 - 3 * (p : ℝ) + 1 := by nlinarith
     positivity
   have h_sum1 : ∑ n ∈ S, ((n : ℝ) / (φ n : ℝ)) ^ 3 ≤
@@ -329,6 +330,7 @@ theorem sum_div_totient_cube_le_24 (N : ℕ) :
       apply Finset.prod_nonneg
       intro p hp
       have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp (hT_sub hp)).2.two_le
+      have : 0 ≤ (p : ℝ) - 1 := by linarith
       have : 0 ≤ 3 * (p : ℝ) ^ 2 - 3 * (p : ℝ) + 1 := by nlinarith
       positivity
     have hd_eq : (d : ℝ) = ∏ p ∈ T, (p : ℝ) := by simp [d, Nat.cast_prod]
