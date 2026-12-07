@@ -199,6 +199,7 @@ theorem sum_totient_div_sq_ge (N : ℕ) :
     have hcard : ((Finset.Icc 1 N).card : ℝ) = (N : ℝ) := by
       rw [Nat.card_Icc]; exact_mod_cast (by omega : N + 1 - 1 = N)
     rw [hcard]
+    ring
   have h_lb := sum_totient_div_ge_twenty_one_fortieths N
   linarith
 
