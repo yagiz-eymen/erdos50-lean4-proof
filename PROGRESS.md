@@ -59,7 +59,7 @@
 - `proofs/master_bridge_v5.lean`: `erdos_50_master_v5_summary` (unifies full 49-module suite)
 - `proofs/totient_reciprocal_fifth_sharpen.lean`: `sum_div_totient_fifth_le_196`, `dist_le_196_mul_fifth` (`∑ (n/φ(n))^5 ≤ 196*N`, `f c ≤ 196*c^5`)
 - `proofs/not_holder_at_one.lean`: `not_holder_at_one` (`f` is not `α`-Hölder continuous at `x = 1` for any `α > 0`)
-- `proofs/not_holder_at_totient.lean`: `not_holder_at_totient_value`, `no_holder_on_any_interval` (`f` is nowhere locally `α`-Hölder continuous on any `(a, b) ⊆ [0, 1]` for any `α > 0`)
+- `proofs/master_bridge_v6.lean`: `erdos_50_master_v6_summary` (unifies full 52-module suite)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -99,8 +99,9 @@
 - [x] Target 49A: Unify full 49-module suite in `master_bridge_v5.lean`
 - [x] Target 50A: Tighten `k = 5` reciprocal mean `32*exp(32)*N` (`≈ 2.53e15*N`) → `196*N` and `f(c) ≤ 196*c^5` (`totient_reciprocal_fifth_sharpen.lean`)
 - [x] Target 51B: Prove `f` is not `α`-Hölder continuous at `x = 1` for any `α > 0` (`not_holder_at_one.lean`)
-- [x] Target 52A: Revisit & resolve `no_holder_on_any_interval` via `not_holder_at_totient_value` (`not_holder_at_totient.lean`)
+- [x] Target 53A: Unify full 52-module suite in `master_bridge_v6.lean`
 
 ## Dead Ends (DO NOT RETRY)
+- **Target 52A (`not_holder_at_totient.lean`):** 3 CI attempts failed (`47742378239`, `47743058731`, `47743746944`); final attempt blocked solely at line 131 (`omega` on `P2 + 1 < P2 * 2` after `rw [pow_succ]`). Reverted per circuit breaker.
 - **Target 51A (`nowhere_holder_continuous.lean` — `no_holder_on_any_interval`):** 3 CI attempts failed (`47739584504`, `47740154896`, `47740851028`) due to `2^(q*j + m + 4)` vs `totient_values_dense_Ioo` parameter mismatches; reverted per circuit breaker and split out `not_holder_at_one.lean`.
 - **Target 44A (`totient_reciprocal_sharpen_v2.lean` — `∑ n/φ(n) ≤ 2*N` via `Q10 = (Icc 1 29).filter Nat.Prime`):** `whnf` hit 200,000-heartbeat deterministic timeout unfolding `(Finset.Icc 1 29).filter Nat.Prime` in `prod_one_add_inv_mul_le_two` across 3 attempts (`47731665084`, `47732318353`, `47732886033`). Reverted per circuit breaker; use explicit literal `Finset`s or smaller prime cutoffs (`≤ 5`) instead.
