@@ -58,7 +58,7 @@
 - `proofs/totient_reciprocal_fourth_sharpen.lean`: `sum_div_totient_fourth_le_129`, `dist_le_129_mul_fourth` (`∑ (n/φ(n))^4 ≤ 129*N`, `f c ≤ 129*c^4`)
 - `proofs/master_bridge_v5.lean`: `erdos_50_master_v5_summary` (unifies full 49-module suite)
 - `proofs/totient_reciprocal_fifth_sharpen.lean`: `sum_div_totient_fifth_le_196`, `dist_le_196_mul_fifth` (`∑ (n/φ(n))^5 ≤ 196*N`, `f c ≤ 196*c^5`)
-- `proofs/nowhere_holder_continuous.lean`: `no_holder_on_any_interval`, `not_holder_at_one` (nowhere locally `α`-Hölder continuous for any `α > 0`)
+- `proofs/not_holder_at_one.lean`: `not_holder_at_one` (`f` is not `α`-Hölder continuous at `x = 1` for any `α > 0`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -97,7 +97,8 @@
 - [x] Target 48A: Tighten `k = 4` reciprocal mean `16*exp(16)*N` (`≈ 1.42e8*N`) → `129*N` and `f(c) ≤ 129*c^4` (`totient_reciprocal_fourth_sharpen.lean`)
 - [x] Target 49A: Unify full 49-module suite in `master_bridge_v5.lean`
 - [x] Target 50A: Tighten `k = 5` reciprocal mean `32*exp(32)*N` (`≈ 2.53e15*N`) → `196*N` and `f(c) ≤ 196*c^5` (`totient_reciprocal_fifth_sharpen.lean`)
-- [x] Target 51A: Prove `f` is nowhere locally `α`-Hölder continuous for any `α > 0` (`nowhere_holder_continuous.lean`)
+- [x] Target 51B: Prove `f` is not `α`-Hölder continuous at `x = 1` for any `α > 0` (`not_holder_at_one.lean`)
 
 ## Dead Ends (DO NOT RETRY)
+- **Target 51A (`nowhere_holder_continuous.lean` — `no_holder_on_any_interval`):** 3 CI attempts failed (`47739584504`, `47740154896`, `47740851028`) due to `2^(q*j + m + 4)` vs `totient_values_dense_Ioo` parameter mismatches; reverted per circuit breaker and split out `not_holder_at_one.lean`.
 - **Target 44A (`totient_reciprocal_sharpen_v2.lean` — `∑ n/φ(n) ≤ 2*N` via `Q10 = (Icc 1 29).filter Nat.Prime`):** `whnf` hit 200,000-heartbeat deterministic timeout unfolding `(Finset.Icc 1 29).filter Nat.Prime` in `prod_one_add_inv_mul_le_two` across 3 attempts (`47731665084`, `47732318353`, `47732886033`). Reverted per circuit breaker; use explicit literal `Finset`s or smaller prime cutoffs (`≤ 5`) instead.
