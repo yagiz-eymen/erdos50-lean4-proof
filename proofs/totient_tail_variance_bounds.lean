@@ -147,10 +147,10 @@ theorem dist_le_markov_sq {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
             (2 / (1 - c) ^ 2) * ((1 : ℝ) / ((N : ℝ) + 1)) := by
           have h1c_ne : (1 - c) ^ 2 ≠ 0 := ne_of_gt h1c2
           have hN_ne : (N : ℝ) + 1 ≠ 0 := by positivity
-          push_cast; field_simp; ring
+          push_cast; field_simp
       _ ≤ 1 * (1141 / (2700 * (1 - c) ^ 2)) +
             (2 / (1 - c) ^ 2) * ((1 : ℝ) / ((N : ℝ) + 1)) := by
-          apply add_le_add_right
+          apply add_le_add _ le_rfl
           apply mul_le_mul_of_nonneg_right
           · rw [div_le_one (by positivity)]; linarith
           · positivity
