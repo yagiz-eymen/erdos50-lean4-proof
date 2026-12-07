@@ -17,7 +17,7 @@ using the sharpened Mertens-type lower bounds `dist_left_increment_mertens_sq_lb
 
 namespace Erdos50.NowhereHolderContinuous
 
-open Filter Set Finset Topology Erdos50 Erdos50.ComeagerNondiff
+open Filter Set Finset Topology Erdos50 Erdos50.Comeager
   Erdos50.SharpenedApproxReduction Erdos50.SharpenedBoundaryTail
 open scoped Nat
 
@@ -26,6 +26,7 @@ private lemma cube_le_two_pow {j : ℕ} (hj : 10 ≤ j) : j ^ 3 ≤ 2 ^ j := by
   | base => norm_num
   | succ k hk ih =>
     have h_step : (k + 1) ^ 3 ≤ 2 * k ^ 3 := by
+      have hk2 : 100 ≤ k ^ 2 := by nlinarith
       nlinarith
     calc (k + 1) ^ 3 ≤ 2 * k ^ 3 := h_step
       _ ≤ 2 * 2 ^ k := Nat.mul_le_mul_left 2 ih
