@@ -109,15 +109,32 @@ private lemma primes_le_29_split :
 
 private lemma prod_Q5a_le :
     ∏ p ∈ ({2, 3, 5, 7, 11} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
-      379 / 200 := by
+      19 / 10 := by
   simp [Finset.prod_insert, Finset.prod_singleton]
   norm_num
 
 private lemma prod_Q5b_le :
     ∏ p ∈ ({13, 17, 19, 23, 29} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
-      51 / 50 := by
+      1017 / 1000 := by
   simp [Finset.prod_insert, Finset.prod_singleton]
   norm_num
+
+private lemma tail_31_le (N : ℕ) :
+    ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 30 / 29 := by
+  have h_exp_le : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤
+      ∏ k ∈ Finset.Icc 31 N, Real.exp (1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
+    apply Finset.prod_le_prod
+    · intro k hk
+      have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
+      have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
+        have : 0 ≤ (k : ℝ) - 1 := by linarith
+        positivity
+      linarith
+    · intro k _
+      linarith [Real.add_one_le_exp (1 / ((k : ℝ) * ((k : ℝ) - 1)))]
+  rw [← Real.exp_sum] at h_exp_le
+  have h_sum_le := sum_inv_mul_sub_one_le_30 N
+  exact h_exp_le.trans ((Real.exp_le_exp.mpr h_sum_le).trans exp_inv_thirty_le)
 
 private lemma prod_one_add_inv_mul_le_two (N : ℕ) :
     ∏ p ∈ (Finset.Icc 1 N).filter Nat.Prime, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 2 := by
@@ -181,7 +198,7 @@ private lemma prod_one_add_inv_mul_le_two (N : ℕ) :
       (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
         ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
     Finset.prod_union h_disj
-  have hQ10_le : ∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ (379 / 200 : ℝ) * (51 / 50) := by
+  have hQ10_le : ∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ (19 / 10 : ℝ) * (1017 / 1000) := by
     change ∏ p ∈ (Finset.Icc 1 29).filter Nat.Prime, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ _
     rw [primes_le_29_split, Finset.prod_union (by decide)]
     have hb_nonneg : 0 ≤ ∏ p ∈ ({13, 17, 19, 23, 29} : Finset ℕ),
@@ -191,21 +208,8 @@ private lemma prod_one_add_inv_mul_le_two (N : ℕ) :
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl | rfl <;> norm_num
     exact mul_le_mul prod_Q5a_le prod_Q5b_le hb_nonneg (by norm_num)
-  have h_tail : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 30 / 29 := by
-    have h_exp_le : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤
-        ∏ k ∈ Finset.Icc 31 N, Real.exp (1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
-      apply Finset.prod_le_prod
-      · intro k hk
-        have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
-        have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
-          have : 0 ≤ (k : ℝ) - 1 := by linarith
-          positivity
-        linarith
-      · intro k _
-        linarith [Real.add_one_le_exp (1 / ((k : ℝ) * ((k : ℝ) - 1)))]
-    rw [← Real.exp_sum] at h_exp_le
-    have h_sum_le := sum_inv_mul_sub_one_le_30 N
-    exact h_exp_le.trans ((Real.exp_le_exp.mpr h_sum_le).trans exp_inv_thirty_le)
+  have h_tail : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 30 / 29 :=
+    tail_31_le N
   have h_tail_nonneg : 0 ≤ ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
     apply Finset.prod_nonneg
     intro k hk
@@ -216,7 +220,7 @@ private lemma prod_one_add_inv_mul_le_two (N : ℕ) :
       ≤ (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
           ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
         rw [← h_split]; exact h_le_union
-    _ ≤ ((379 / 200 : ℝ) * (51 / 50)) * (30 / 29 : ℝ) :=
+    _ ≤ ((19 / 10 : ℝ) * (1017 / 1000)) * (30 / 29 : ℝ) :=
         mul_le_mul hQ10_le h_tail h_tail_nonneg (by norm_num)
     _ ≤ 2 := by norm_num
 
