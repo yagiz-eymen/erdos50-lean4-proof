@@ -123,11 +123,12 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
       have h_le1 : Nat.ceil (2 * x / h) + 1 ≤ 2 ^ (q * j + 1) + 1 := by omega
       have h_lt2 : 2 ^ (q * j + 1) + 1 < 2 ^ (q * j + 2) := by
         rw [pow_succ]
-        have h_gt1 : 1 < 2 ^ (q * j + 1) := by
+        set P2 : ℕ := 2 ^ (q * j + 1)
+        have h_gt1 : 1 < P2 := by
           have : 1 ≤ q * j := Nat.mul_pos hq_pos (by omega)
           calc 1 < 2 ^ 1 := by norm_num
-            _ ≤ 2 ^ (q * j + 1) := Nat.pow_le_pow_right (by decide) (by omega)
-        linarith
+            _ ≤ P2 := Nat.pow_le_pow_right (by decide) (by omega)
+        omega
       exact lt_of_le_of_lt h_le1
         (lt_of_lt_of_le h_lt2 (Nat.pow_le_pow_right (by decide) (by omega)))
     exact max_lt h1 h2
@@ -166,8 +167,8 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
   have hlog_R : ((Nat.log 2 M + 1 : ℕ) : ℝ) ≤ ((q + m + 5 : ℕ) : ℝ) * (j : ℝ) := by
     exact_mod_cast hlog_mul
   have h_rhs_ge :
-      Real.exp (-3 : ℝ) / (4 * (((q + m + 5 : ℕ) : ℝ) * (j : ℝ)) ^ 2) ≤
-        Real.exp (-3 : ℝ) / (4 * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 2) := by
+      Real.exp (-3 : ℝ) / (4 * (m : ℝ) * (((q + m + 5 : ℕ) : ℝ) * (j : ℝ)) ^ 2) ≤
+        Real.exp (-3 : ℝ) / (4 * (m : ℝ) * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 2) := by
     apply div_le_div_of_nonneg_left (le_of_lt hexp_pos) (by positivity)
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact pow_le_pow_left₀ (le_of_lt hlog_pos) hlog_R 2
