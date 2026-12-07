@@ -48,6 +48,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 35. **`proofs/totient_markov_density_v3.lean`** — Sharpened Markov density sandwich $1 - \frac{16}{25c} \le f(c) \le \frac{19}{40(1-c)}$ for $c \in (0, 1)$.
 36. **`proofs/totient_mean_value_sharpen_v3.lean`** — Sharpened `{2, 3, 5, 7}` inclusion-exclusion upper bound $\sum_{n=1}^N \frac{\varphi(n)}{n} \le \frac{768}{1225} N + 2$.
 37. **`proofs/totient_markov_density_v4.lean`** — Sharpened Markov density sandwich $1 - \frac{768}{1225c} \le f(c) \le \frac{19}{40(1-c)}$ and `[21/40, 768/1225]` mean-value bracket.
+38. **`proofs/dist_double_exp_lower_bound.lean`** — Explicit doubly-exponential lower bound $4^{-2^{\lceil 2/c \rceil}} \le f(c)$ for all $c \in (0, 1]$ and $\frac{1}{30} \le f(\frac{1}{2}) \le \frac{19}{20}$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
