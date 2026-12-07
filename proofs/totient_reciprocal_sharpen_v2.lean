@@ -102,10 +102,123 @@ private lemma exp_inv_thirty_le : Real.exp (1 / 30 : ℝ) ≤ 30 / 29 := by
     _ ≤ 1 / (29 / 30 : ℝ) := one_div_le_one_div_of_le (by norm_num) h1
     _ = 30 / 29 := by norm_num
 
-private lemma primes_le_29_eq :
+private lemma primes_le_29_split :
     (Finset.Icc 1 29).filter Nat.Prime =
-      ({2, 3, 5, 7, 11, 13, 17, 19, 23, 29} : Finset ℕ) := by
+      ({2, 3, 5, 7, 11} : Finset ℕ) ∪ ({13, 17, 19, 23, 29} : Finset ℕ) := by
   decide
+
+private lemma prod_Q5a_le :
+    ∏ p ∈ ({2, 3, 5, 7, 11} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
+      379 / 200 := by
+  simp [Finset.prod_insert, Finset.prod_singleton]
+  norm_num
+
+private lemma prod_Q5b_le :
+    ∏ p ∈ ({13, 17, 19, 23, 29} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
+      51 / 50 := by
+  simp [Finset.prod_insert, Finset.prod_singleton]
+  norm_num
+
+private lemma prod_one_add_inv_mul_le_two (N : ℕ) :
+    ∏ p ∈ (Finset.Icc 1 N).filter Nat.Prime, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 2 := by
+  let P := (Finset.Icc 1 N).filter Nat.Prime
+  let Q10 := (Finset.Icc 1 29).filter Nat.Prime
+  have hsub_P : P ⊆ Q10 ∪ Finset.Icc 31 N := by
+    intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have hp_Icc := Finset.mem_Icc.mp hp'.1
+    have hp_prime := hp'.2
+    rw [Finset.mem_union]
+    by_cases hp29 : p ≤ 29
+    · left
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp_Icc.1, hp29⟩, hp_prime⟩
+    · right
+      have hp30 : p ≠ 30 := fun h30 => by subst h30; exact absurd hp_prime (by decide)
+      exact Finset.mem_Icc.mpr ⟨by omega, hp_Icc.2⟩
+  have h_le_union : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
+      ∏ p ∈ Q10 ∪ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+    rw [← Finset.prod_sdiff hsub_P, mul_comm]
+    apply le_mul_of_one_le_right
+    · apply Finset.prod_nonneg
+      intro p hp
+      have hp_ge2 : (2 : ℝ) ≤ (p : ℝ) := by
+        exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
+      have : 0 ≤ (p : ℝ) - 1 := by linarith
+      positivity
+    · have h_one_le : ∀ s : Finset ℕ, (∀ p ∈ s, p ∈ (Q10 ∪ Finset.Icc 31 N) \ P) →
+          1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+        intro s hs
+        induction s using Finset.induction_on with
+        | empty => simp
+        | insert a s ha ih =>
+          rw [Finset.prod_insert ha]
+          have ha_mem : a ∈ Q10 ∪ Finset.Icc 31 N :=
+            (Finset.mem_sdiff.mp (hs a (Finset.mem_insert_self a s))).1
+          have ha_ge2 : (2 : ℝ) ≤ (a : ℝ) := by
+            rw [Finset.mem_union] at ha_mem
+            rcases ha_mem with haQ | haI
+            · exact_mod_cast (Finset.mem_filter.mp haQ).2.two_le
+            · have := (Finset.mem_Icc.mp haI).1
+              exact_mod_cast (by omega : 2 ≤ a)
+          have ha1 : 1 ≤ 1 + 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by
+            have : 0 ≤ (a : ℝ) - 1 := by linarith
+            have : 0 ≤ 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by positivity
+            linarith
+          have ih' : 1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+            ih (fun p hp => hs p (Finset.mem_insert_of_mem hp))
+          calc (1 : ℝ) = 1 * 1 := by norm_num
+            _ ≤ (1 + 1 / ((a : ℝ) * ((a : ℝ) - 1))) *
+                  ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+                mul_le_mul ha1 ih' (by norm_num) (by linarith)
+      exact h_one_le _ (fun _ hp => hp)
+  have h_disj : Disjoint Q10 (Finset.Icc 31 N) := by
+    rw [Finset.disjoint_left]
+    intro p hp1 hp2
+    have hp29 : p ≤ 29 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hp1).1).2
+    have hp31 : 31 ≤ p := (Finset.mem_Icc.mp hp2).1
+    omega
+  have h_split : ∏ p ∈ Q10 ∪ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) =
+      (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
+        ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+    Finset.prod_union h_disj
+  have hQ10_le : ∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ (379 / 200 : ℝ) * (51 / 50) := by
+    change ∏ p ∈ (Finset.Icc 1 29).filter Nat.Prime, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ _
+    rw [primes_le_29_split, Finset.prod_union (by decide)]
+    have hb_nonneg : 0 ≤ ∏ p ∈ ({13, 17, 19, 23, 29} : Finset ℕ),
+        (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+      apply Finset.prod_nonneg
+      intro p hp
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl <;> norm_num
+    exact mul_le_mul prod_Q5a_le prod_Q5b_le hb_nonneg (by norm_num)
+  have h_tail : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 30 / 29 := by
+    have h_exp_le : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤
+        ∏ k ∈ Finset.Icc 31 N, Real.exp (1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
+      apply Finset.prod_le_prod
+      · intro k hk
+        have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
+        have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
+          have : 0 ≤ (k : ℝ) - 1 := by linarith
+          positivity
+        linarith
+      · intro k _
+        linarith [Real.add_one_le_exp (1 / ((k : ℝ) * ((k : ℝ) - 1)))]
+    rw [← Real.exp_sum] at h_exp_le
+    have h_sum_le := sum_inv_mul_sub_one_le_30 N
+    exact h_exp_le.trans ((Real.exp_le_exp.mpr h_sum_le).trans exp_inv_thirty_le)
+  have h_tail_nonneg : 0 ≤ ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
+    apply Finset.prod_nonneg
+    intro k hk
+    have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
+    have : 0 ≤ (k : ℝ) - 1 := by linarith
+    positivity
+  calc ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))
+      ≤ (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
+          ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+        rw [← h_split]; exact h_le_union
+    _ ≤ ((379 / 200 : ℝ) * (51 / 50)) * (30 / 29 : ℝ) :=
+        mul_le_mul hQ10_le h_tail h_tail_nonneg (by norm_num)
+    _ ≤ 2 := by norm_num
 
 /-- **Sharp Landau-Type Reciprocal Mean Upper Bound (`≤ 2 * N`)**:
 `∑ n ∈ Finset.Icc 1 N, (n : ℝ) / (φ n : ℝ) ≤ 2 * N`. -/
@@ -204,109 +317,8 @@ theorem sum_div_totient_le_two (N : ℕ) :
   have h_prod_eq : ∑ T ∈ P.powerset, ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) =
       ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
     rw [Finset.prod_one_add]
-  set Q10 : Finset ℕ := (Finset.Icc 1 29).filter Nat.Prime
-  have h_prod_le : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 2 := by
-    have hsub_P : P ⊆ Q10 ∪ Finset.Icc 31 N := by
-      intro p hp
-      have hp' := Finset.mem_filter.mp hp
-      have hp_Icc := Finset.mem_Icc.mp hp'.1
-      have hp_prime := hp'.2
-      rw [Finset.mem_union]
-      by_cases hp29 : p ≤ 29
-      · left
-        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp_Icc.1, hp29⟩, hp_prime⟩
-      · right
-        have hp30 : p ≠ 30 := fun h30 => by subst h30; exact absurd hp_prime (by decide)
-        exact Finset.mem_Icc.mpr ⟨by omega, hp_Icc.2⟩
-    have h_le_union : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
-        ∏ p ∈ Q10 ∪ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
-      rw [← Finset.prod_sdiff hsub_P, mul_comm]
-      apply le_mul_of_one_le_right
-      · apply Finset.prod_nonneg
-        intro p hp
-        have hp_ge2 : (2 : ℝ) ≤ (p : ℝ) := by
-          exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
-        have : 0 ≤ (p : ℝ) - 1 := by linarith
-        positivity
-      · have h_one_le : ∀ s : Finset ℕ, (∀ p ∈ s, p ∈ (Q10 ∪ Finset.Icc 31 N) \ P) →
-            1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
-          intro s hs
-          induction s using Finset.induction_on with
-          | empty => simp
-          | insert a s ha ih =>
-            rw [Finset.prod_insert ha]
-            have ha_mem : a ∈ Q10 ∪ Finset.Icc 31 N :=
-              (Finset.mem_sdiff.mp (hs a (Finset.mem_insert_self a s))).1
-            have ha_ge2 : (2 : ℝ) ≤ (a : ℝ) := by
-              rw [Finset.mem_union] at ha_mem
-              rcases ha_mem with haQ | haI
-              · exact_mod_cast (Finset.mem_filter.mp haQ).2.two_le
-              · have := (Finset.mem_Icc.mp haI).1
-                exact_mod_cast (by omega : 2 ≤ a)
-            have ha1 : 1 ≤ 1 + 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by
-              have : 0 ≤ (a : ℝ) - 1 := by linarith
-              have : 0 ≤ 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by positivity
-              linarith
-            have ih' : 1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
-              ih (fun p hp => hs p (Finset.mem_insert_of_mem hp))
-            calc (1 : ℝ) = 1 * 1 := by norm_num
-              _ ≤ (1 + 1 / ((a : ℝ) * ((a : ℝ) - 1))) *
-                    ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
-                  mul_le_mul ha1 ih' (by norm_num) (by linarith)
-        exact h_one_le _ (fun _ hp => hp)
-    have h_disj : Disjoint Q10 (Finset.Icc 31 N) := by
-      rw [Finset.disjoint_left]
-      intro p hp1 hp2
-      have hp29 : p ≤ 29 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hp1).1).2
-      have hp31 : 31 ≤ p := (Finset.mem_Icc.mp hp2).1
-      omega
-    have h_split : ∏ p ∈ Q10 ∪ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) =
-        (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
-          ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
-      Finset.prod_union h_disj
-    have hQ10_le : ∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 2 * (29 / 30 : ℝ) := by
-      change ∏ p ∈ (Finset.Icc 1 29).filter Nat.Prime, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
-        2 * (29 / 30 : ℝ)
-      rw [primes_le_29_eq]
-      simp [Finset.prod_insert, Finset.prod_singleton]
-      norm_num
-    have h_tail : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 30 / 29 := by
-      have h_exp_le : ∏ k ∈ Finset.Icc 31 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤
-          ∏ k ∈ Finset.Icc 31 N, Real.exp (1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
-        apply Finset.prod_le_prod
-        · intro k hk
-          have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
-          have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
-            have : 0 ≤ (k : ℝ) - 1 := by linarith
-            positivity
-          linarith
-        · intro k _
-          linarith [Real.add_one_le_exp (1 / ((k : ℝ) * ((k : ℝ) - 1)))]
-      rw [← Real.exp_sum] at h_exp_le
-      have h_sum_le := sum_inv_mul_sub_one_le_30 N
-      exact h_exp_le.trans ((Real.exp_le_exp.mpr h_sum_le).trans exp_inv_thirty_le)
-    have hQ10_nonneg : 0 ≤ ∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
-      apply Finset.prod_nonneg
-      intro p hp
-      have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
-      have : 0 ≤ 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by
-        have : 0 ≤ (p : ℝ) - 1 := by linarith
-        positivity
-      linarith
-    calc ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))
-        ≤ (∏ p ∈ Q10, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
-            ∏ p ∈ Finset.Icc 31 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
-          rw [← h_split]; exact h_le_union
-      _ ≤ (2 * (29 / 30 : ℝ)) * (30 / 29 : ℝ) :=
-          mul_le_mul hQ10_le h_tail (by
-            apply Finset.prod_nonneg
-            intro k hk
-            have hk31 : (31 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
-            have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
-              have : 0 ≤ (k : ℝ) - 1 := by linarith
-              positivity
-            linarith) (by norm_num)
-      _ = 2 := by norm_num
+  have h_prod_le : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 2 :=
+    prod_one_add_inv_mul_le_two N
   have h_final : (N : ℝ) * ∑ T ∈ P.powerset, ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
       2 * (N : ℝ) := by
     rw [h_prod_eq]
