@@ -80,8 +80,8 @@ private lemma sum_inv_mul_sub_one_le (N : ℕ) :
         rw [add_sub_cancel_right]
         field_simp
         ring
-      push_cast
       rw [h_term]
+      push_cast
       ring
   by_cases hN : 4 ≤ N
   · rw [h_exact N hN]
