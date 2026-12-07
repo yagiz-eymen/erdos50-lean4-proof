@@ -50,7 +50,17 @@ For every `0 ≤ a < b ≤ 1`, every `α > 0`, and every `C : ℝ`,
 theorem no_holder_on_any_interval {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
     {a b α : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) (hα : 0 < α) (C : ℝ) :
     ∃ u v : ℝ, a < u ∧ u < v ∧ v < b ∧ C * (v - u) ^ α < f v - f u := by
-  obtain ⟨m, hm, hax, hxb⟩ := totient_values_dense_Ioo ha hab hb
+  set b' : ℝ := (a + b) / 2
+  set a' : ℝ := max a (b' / 2)
+  have hb'_pos : 0 < b' := by dsimp [b']; linarith
+  have hb'_lt : b' < 1 := by dsimp [b']; linarith
+  have ha'_pos : 0 < a' := lt_of_lt_of_le (by linarith) (le_max_right a (b' / 2))
+  have ha'b' : a' < b' := by
+    dsimp [a', b']
+    exact max_lt hab (by linarith)
+  obtain ⟨m, hm, hax', hxb'⟩ := totient_values_dense_Ioo ha'_pos ha'b' hb'_lt 1
+  have hax : a < (φ m : ℝ) / (m : ℝ) := lt_of_le_of_lt (le_max_left a (b' / 2)) hax'
+  have hxb : (φ m : ℝ) / (m : ℝ) < b := lt_trans hxb' (by dsimp [b']; linarith)
   set x : ℝ := (φ m : ℝ) / (m : ℝ)
   have hxa : 0 < x - a := sub_pos.mpr hax
   have hx_le1 : x ≤ 1 := by linarith
@@ -141,7 +151,9 @@ theorem no_holder_on_any_interval {f : ℝ → ℝ} (hf : IsDistributionOfPhiRat
       rw [div_pow, one_pow, ← pow_mul, mul_comm j q]
     have h_inv : ((1 / (2 : ℝ) ^ j) ^ q : ℝ) ^ ((q : ℝ)⁻¹) = 1 / (2 : ℝ) ^ j :=
       Real.pow_rpow_inv_natCast (by positivity) hq_ne
-    linarith [h_eq ▸ h_exp, h_inv]
+    calc h ^ α ≤ h ^ ((q : ℝ)⁻¹) := h_exp
+      _ = ((1 / (2 : ℝ) ^ j) ^ q : ℝ) ^ ((q : ℝ)⁻¹) := by rw [← h_eq]
+      _ = 1 / (2 : ℝ) ^ j := h_inv
   have h_two_pow : (j : ℝ) ^ 3 ≤ (2 : ℝ) ^ j := by
     exact_mod_cast cube_le_two_pow hj10
   have h_B_lt : B < (j : ℝ) := by
@@ -223,8 +235,10 @@ theorem not_holder_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
         _ ≤ 2 ^ (q * j) := Nat.pow_le_pow_right (by decide) hqj_ge1)
     exact one_div_le_one_div_of_le (by norm_num) h2
   have hh_le1 : h ≤ 1 := by linarith
-  have h_lb := dist_one_sub_ge_inv_log_sq hf hh_pos hh_le_half
-  rw [← dist_one hf] at h_lb
+  have h_lb_raw := dist_one_sub_ge_inv_log_sq hf hh_pos hh_le_half
+  have h_lb : Real.exp (-3 : ℝ) / (4 * ((33 + 2 * Nat.log 2 (Nat.ceil (1 / h) + 2) : ℕ) : ℝ) ^ 2) ≤
+      f 1 - f (1 - h) := by
+    rw [dist_one hf]; exact h_lb_raw
   have h_ceil_eq : Nat.ceil (1 / h) + 2 = 2 ^ (q * j) + 2 := by
     have h1h : 1 / h = ((2 ^ (q * j) : ℕ) : ℝ) := by
       dsimp [h]; rw [one_div_one_div]; norm_cast
@@ -249,7 +263,9 @@ theorem not_holder_at_one {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
       rw [div_pow, one_pow, ← pow_mul, mul_comm j q]
     have h_inv : ((1 / (2 : ℝ) ^ j) ^ q : ℝ) ^ ((q : ℝ)⁻¹) = 1 / (2 : ℝ) ^ j :=
       Real.pow_rpow_inv_natCast (by positivity) hq_ne
-    linarith [h_eq ▸ h_exp, h_inv]
+    calc h ^ α ≤ h ^ ((q : ℝ)⁻¹) := h_exp
+      _ = ((1 / (2 : ℝ) ^ j) ^ q : ℝ) ^ ((q : ℝ)⁻¹) := by rw [← h_eq]
+      _ = 1 / (2 : ℝ) ^ j := h_inv
   have h_two_pow : (j : ℝ) ^ 3 ≤ (2 : ℝ) ^ j := by
     exact_mod_cast cube_le_two_pow hj10
   have h_B_lt : B < (j : ℝ) := by
