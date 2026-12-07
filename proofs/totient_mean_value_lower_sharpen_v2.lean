@@ -90,9 +90,15 @@ theorem sum_one_sub_totient_div_le_nineteen_fortieths (N : ℕ) :
     have hle_split : ∑ p ∈ P, (1 : ℝ) / (p : ℝ) ^ 2 ≤
         ∑ p ∈ Q15 ∪ Finset.Icc 48 N, (1 : ℝ) / (p : ℝ) ^ 2 :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub_P (fun _ _ _ => by positivity)
+    have h_disj : Disjoint Q15 (Finset.Icc 48 N) := by
+      rw [Finset.disjoint_left]
+      intro p hpQ hpI
+      have hp47 : p ≤ 47 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hpQ).1).2
+      have hp48 : 48 ≤ p := (Finset.mem_Icc.mp hpI).1
+      omega
     have hle_union : ∑ p ∈ Q15 ∪ Finset.Icc 48 N, (1 : ℝ) / (p : ℝ) ^ 2 ≤
         ∑ p ∈ Q15, (1 : ℝ) / (p : ℝ) ^ 2 + ∑ p ∈ Finset.Icc 48 N, (1 : ℝ) / (p : ℝ) ^ 2 :=
-      Finset.sum_union_le_sum_add (fun _ => by positivity)
+      le_of_eq (Finset.sum_union h_disj)
     have hQ15_sum : ∑ p ∈ Q15, (1 : ℝ) / (p : ℝ) ^ 2 ≤ 19 / 40 - 1 / 47 := by
       change ∑ p ∈ (Finset.Icc 1 47).filter Nat.Prime, (1 : ℝ) / (p : ℝ) ^ 2 ≤ 19 / 40 - 1 / 47
       rw [primes_le_47_eq]
