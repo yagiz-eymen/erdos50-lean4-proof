@@ -1,0 +1,346 @@
+import proofs.all_moments_flat_zero
+
+/-!
+# Erdős Problem #50 (Target 43A): Sharpened Landau-Type Reciprocal Mean `≤ (7/3) * N`
+
+Tightens the `k = 1` reciprocal mean-value bound `sum_inv_totient_pow_le 1 N`
+(`2 * exp 2 * N ≈ 14.778 * N`) from `all_moments_flat_zero.lean` down to `(7 / 3) * N`
+(`≈ 2.333 * N`, close to Landau's asymptotic constant `315 ζ(3) / (2 π^4) ≈ 1.9436`),
+using the exact squarefree divisor expansion `n / φ(n) = ∏_{p ∣ n} (1 + 1/(p - 1))`
+and telescoping `∑_{k=5}^N 1/(k*(k-1)) ≤ 1/4`:
+
+1. `sum_div_totient_le_seven_thirds`:
+   `∑ n ∈ Finset.Icc 1 N, (n : ℝ) / (φ n : ℝ) ≤ (7 / 3 : ℝ) * N`.
+2. `dist_le_seven_thirds_mul`:
+   For all `c ∈ [0, 1]`, `f c ≤ (7 / 3 : ℝ) * c` (tightening `2 * exp 2 * c ≈ 14.778 * c`).
+-/
+
+namespace Erdos50.TotientReciprocalSharpen
+
+open Filter Set Finset Topology Erdos50
+open scoped Nat
+
+private lemma div_totient_eq_prod_one_add {n : ℕ} (hn : 0 < n) :
+    (n : ℝ) / (φ n : ℝ) = ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
+  have h_dvd : (∏ p ∈ n.primeFactors, p) ∣ n := Nat.prod_primeFactors_dvd n
+  have h_prod_pos : (0 : ℝ) < ∏ p ∈ n.primeFactors, (p : ℝ) :=
+    Finset.prod_pos (fun p hp => by exact_mod_cast (Nat.pos_of_mem_primeFactors hp))
+  have h_prod_ne : (∏ p ∈ n.primeFactors, (p : ℝ)) ≠ 0 := ne_of_gt h_prod_pos
+  have h_nat_prod_ne : ((∏ p ∈ n.primeFactors, p : ℕ) : ℝ) ≠ 0 := by
+    simpa [Nat.cast_prod] using h_prod_ne
+  have h_tot := Nat.totient_eq_div_primeFactors_mul n
+  have h_cast : (φ n : ℝ) =
+      ((n : ℝ) / ∏ p ∈ n.primeFactors, (p : ℝ)) *
+        ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
+    rw [h_tot, Nat.cast_mul, Nat.cast_div h_dvd h_nat_prod_ne, Nat.cast_prod]
+    congr 1
+    rw [Nat.cast_prod]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hp1 : 1 ≤ p := Nat.pos_of_mem_primeFactors hp
+    rw [Nat.cast_sub hp1, Nat.cast_one]
+  have h_sub_pos : ∀ p ∈ n.primeFactors, (0 : ℝ) < (p : ℝ) - 1 := by
+    intro p hp
+    have hp2 : 2 ≤ p := (Nat.prime_of_mem_primeFactors hp).two_le
+    have hp2R : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2
+    linarith
+  have h_prod_sub_ne : (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) ≠ 0 :=
+    ne_of_gt (Finset.prod_pos h_sub_pos)
+  have h_phi_pos : (0 : ℝ) < (φ n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn
+  have h_mul : ∏ p ∈ n.primeFactors, (p : ℝ) =
+      (∏ p ∈ n.primeFactors, ((p : ℝ) - 1)) *
+        ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hsp : (p : ℝ) - 1 ≠ 0 := ne_of_gt (h_sub_pos p hp)
+    field_simp
+    ring
+  rw [h_cast, h_mul]
+  field_simp
+
+private lemma sum_inv_mul_sub_one_le (N : ℕ) :
+    ∑ k ∈ Finset.Icc 5 N, (1 : ℝ) / ((k : ℝ) * ((k : ℝ) - 1)) ≤ 1 / 4 := by
+  have h_exact : ∀ M : ℕ, 4 ≤ M →
+      ∑ k ∈ Finset.Icc 5 M, (1 : ℝ) / ((k : ℝ) * ((k : ℝ) - 1)) = 1 / 4 - 1 / (M : ℝ) := by
+    intro M hM
+    induction M, hM using Nat.le_induction with
+    | base => simp
+    | succ m hm ih =>
+      have h_split : Finset.Icc 5 (m + 1) = insert (m + 1) (Finset.Icc 5 m) := by
+        ext x
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      rw [h_split, Finset.sum_insert (by simp [Finset.mem_Icc]; omega), ih]
+      have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
+      have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+      push_cast
+      field_simp
+      ring
+  by_cases hN : 4 ≤ N
+  · rw [h_exact N hN]
+    have : 0 ≤ 1 / (N : ℝ) := by positivity
+    linarith
+  · have h_empty : Finset.Icc 5 N = ∅ := by
+      ext x; simp [Finset.mem_Icc]; omega
+    rw [h_empty, Finset.sum_empty]
+    norm_num
+
+private lemma exp_quarter_le_four_thirds : Real.exp (1 / 4 : ℝ) ≤ 4 / 3 := by
+  have h1 : (3 / 4 : ℝ) ≤ Real.exp (-1 / 4 : ℝ) := by
+    linarith [Real.add_one_le_exp (-1 / 4 : ℝ)]
+  have h2 : Real.exp (-1 / 4 : ℝ) = (Real.exp (1 / 4 : ℝ))⁻¹ := by
+    rw [← Real.exp_neg]; norm_num
+  rw [h2] at h1
+  have hexp_pos : 0 < Real.exp (1 / 4 : ℝ) := Real.exp_pos _
+  calc Real.exp (1 / 4 : ℝ)
+      = 1 / (Real.exp (1 / 4 : ℝ))⁻¹ := by rw [one_div, inv_inv]
+    _ ≤ 1 / (3 / 4 : ℝ) := one_div_le_one_div_of_le (by norm_num) h1
+    _ = 4 / 3 := by norm_num
+
+/-- **Sharpened Landau-Type Reciprocal Mean Upper Bound (`7/3 ≈ 2.333`)**:
+`∑ n ∈ Finset.Icc 1 N, (n : ℝ) / (φ n : ℝ) ≤ (7 / 3 : ℝ) * N`. -/
+theorem sum_div_totient_le_seven_thirds (N : ℕ) :
+    ∑ n ∈ Finset.Icc 1 N, (n : ℝ) / (φ n : ℝ) ≤ (7 / 3 : ℝ) * (N : ℝ) := by
+  classical
+  set S := Finset.Icc 1 N
+  set P := (Finset.Icc 1 N).filter Nat.Prime
+  have hsub_pf : ∀ n ∈ S, n.primeFactors ⊆ P := fun n hn p hp =>
+    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
+      ⟨(Nat.prime_of_mem_primeFactors hp).one_le,
+        le_trans (Nat.le_of_dvd (Finset.mem_Icc.mp hn).1 (Nat.dvd_of_mem_primeFactors hp))
+          (Finset.mem_Icc.mp hn).2⟩,
+      Nat.prime_of_mem_primeFactors hp⟩
+  have h_pt : ∀ n ∈ S, (n : ℝ) / (φ n : ℝ) ≤
+      ∑ T ∈ P.powerset,
+        (if (∏ p ∈ T, p) ∣ n then ∏ p ∈ T, (1 / ((p : ℝ) - 1)) else 0) := by
+    intro n hn
+    rw [div_totient_eq_prod_one_add (Finset.mem_Icc.mp hn).1, Finset.prod_one_add]
+    rw [← Finset.sum_filter]
+    have h_sub : n.primeFactors.powerset ⊆
+        P.powerset.filter (fun T => (∏ p ∈ T, p) ∣ n) := by
+      intro T hT
+      have hT_sub : T ⊆ n.primeFactors := Finset.mem_powerset.mp hT
+      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (hT_sub.trans (hsub_pf n hn)), ?_⟩
+      exact dvd_trans (Finset.prod_dvd_prod_of_subset hT_sub) (Nat.prod_primeFactors_dvd n)
+    apply Finset.sum_le_sum_of_subset_of_nonneg h_sub
+    intro T hT _
+    apply Finset.prod_nonneg
+    intro p hp
+    have hp_mem : p ∈ P := (Finset.mem_powerset.mp (Finset.mem_filter.mp hT).1) hp
+    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp_mem).2.two_le
+    have : (0 : ℝ) ≤ (p : ℝ) - 1 := by linarith
+    positivity
+  have h_sum1 : ∑ n ∈ S, (n : ℝ) / (φ n : ℝ) ≤
+      ∑ T ∈ P.powerset,
+        ∑ n ∈ S, (if (∏ p ∈ T, p) ∣ n then ∏ p ∈ T, (1 / ((p : ℝ) - 1)) else 0) := by
+    calc ∑ n ∈ S, (n : ℝ) / (φ n : ℝ)
+        ≤ ∑ n ∈ S, ∑ T ∈ P.powerset,
+            (if (∏ p ∈ T, p) ∣ n then ∏ p ∈ T, (1 / ((p : ℝ) - 1)) else 0) :=
+          Finset.sum_le_sum h_pt
+      _ = ∑ T ∈ P.powerset,
+            ∑ n ∈ S, (if (∏ p ∈ T, p) ∣ n then ∏ p ∈ T, (1 / ((p : ℝ) - 1)) else 0) :=
+          Finset.sum_comm
+  have h_sum2 : ∑ T ∈ P.powerset,
+        ∑ n ∈ S, (if (∏ p ∈ T, p) ∣ n then ∏ p ∈ T, (1 / ((p : ℝ) - 1)) else 0) ≤
+      (N : ℝ) * ∑ T ∈ P.powerset, ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro T hT
+    have hT_sub : T ⊆ P := Finset.mem_powerset.mp hT
+    set d : ℕ := ∏ p ∈ T, p
+    have hd_pos : 0 < d := Finset.prod_pos (fun p hp => (Finset.mem_filter.mp (hT_sub hp)).2.pos)
+    have hd_posR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd_pos
+    rw [← Finset.sum_filter]
+    simp only [Finset.sum_const, nsmul_eq_mul]
+    have hcard_dvd : (S.filter (fun n => d ∣ n)).card ≤ N / d := by
+      have hsub_mult : S.filter (fun n => d ∣ n) ⊆
+          (Finset.Icc 1 (N / d)).image (fun k => d * k) := by
+        intro n hn
+        have hn_Icc := Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1
+        obtain ⟨k, rfl⟩ := (Finset.mem_filter.mp hn).2
+        refine Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨?_, ?_⟩, rfl⟩
+        · exact Nat.pos_of_ne_zero (fun hk0 => by rw [hk0, mul_zero] at hn_Icc; omega)
+        · exact (Nat.le_div_iff_mul_le hd_pos).mpr (by linarith [hn_Icc.2])
+      exact le_trans (Finset.card_le_card hsub_mult) (le_trans Finset.card_image_le (by simp))
+    have hcardR : ((S.filter (fun n => d ∣ n)).card : ℝ) ≤ (N : ℝ) / (d : ℝ) := by
+      have h1 : ((S.filter (fun n => d ∣ n)).card : ℝ) ≤ ((N / d : ℕ) : ℝ) := by
+        exact_mod_cast hcard_dvd
+      have h2 : ((N / d : ℕ) : ℝ) ≤ (N : ℝ) / (d : ℝ) := by
+        rw [le_div_iff₀ hd_posR]; exact_mod_cast Nat.div_mul_le_self N d
+      exact le_trans h1 h2
+    have hprod_nonneg : 0 ≤ ∏ p ∈ T, (1 / ((p : ℝ) - 1)) := by
+      apply Finset.prod_nonneg
+      intro p hp
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp (hT_sub hp)).2.two_le
+      have : (0 : ℝ) ≤ (p : ℝ) - 1 := by linarith
+      positivity
+    have hd_eq : (d : ℝ) = ∏ p ∈ T, (p : ℝ) := by simp [d, Nat.cast_prod]
+    have h_id : ((N : ℝ) / (d : ℝ)) * ∏ p ∈ T, (1 / ((p : ℝ) - 1)) =
+        (N : ℝ) * ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+      rw [hd_eq, div_eq_mul_inv, mul_assoc]
+      congr 1
+      have h_inv : (∏ p ∈ T, (p : ℝ))⁻¹ = ∏ p ∈ T, (1 / (p : ℝ)) := by
+        simp only [one_div, Finset.prod_inv_distrib]
+      rw [h_inv, ← Finset.prod_mul_distrib]
+      apply Finset.prod_congr rfl
+      intro p hp
+      have hp_pos : (0 : ℝ) < (p : ℝ) := by
+        exact_mod_cast (Finset.mem_filter.mp (hT_sub hp)).2.pos
+      field_simp
+    calc ((S.filter (fun n => d ∣ n)).card : ℝ) * ∏ p ∈ T, (1 / ((p : ℝ) - 1))
+        ≤ ((N : ℝ) / (d : ℝ)) * ∏ p ∈ T, (1 / ((p : ℝ) - 1)) :=
+          mul_le_mul_of_nonneg_right hcardR hprod_nonneg
+      _ = (N : ℝ) * ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) := h_id
+  have h_prod_eq : ∑ T ∈ P.powerset, ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) =
+      ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+    rw [Finset.prod_one_add]
+  have h_prod_le : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤ 7 / 3 := by
+    have hsub_P : P ⊆ ({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N := by
+      intro p hp
+      have hp' := Finset.mem_filter.mp hp
+      have hp_Icc := Finset.mem_Icc.mp hp'.1
+      have hp_prime := hp'.2
+      rw [Finset.mem_union]
+      by_cases hp4 : p ≤ 4
+      · left
+        have hp2 := hp_prime.two_le
+        rcases (by omega : p = 2 ∨ p = 3 ∨ p = 4) with rfl | rfl | rfl
+        · simp
+        · simp
+        · exact absurd hp_prime (by decide)
+      · right
+        exact Finset.mem_Icc.mpr ⟨by omega, hp_Icc.2⟩
+    have h_le_union : ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
+        ∏ p ∈ ({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+      apply Finset.prod_le_prod_of_subset_of_one_le' hsub_P
+      intro p hp _
+      have hp_ge2 : (2 : ℝ) ≤ (p : ℝ) := by
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Icc] at hp
+        rcases hp with (rfl | rfl) | ⟨h5, _⟩
+        · norm_num
+        · norm_num
+        · exact_mod_cast (by omega : 2 ≤ p)
+      have : 0 ≤ 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by
+        have : 0 ≤ (p : ℝ) - 1 := by linarith
+        positivity
+      linarith
+    have h_disj : Disjoint ({2, 3} : Finset ℕ) (Finset.Icc 5 N) := by
+      rw [Finset.disjoint_left]
+      intro p hp1 hp2
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hp1
+      have hp5 := (Finset.mem_Icc.mp hp2).1
+      rcases hp1 with rfl | rfl <;> omega
+    have h_split : ∏ p ∈ ({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) =
+        (∏ p ∈ ({2, 3} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))) *
+          ∏ p ∈ Finset.Icc 5 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+      Finset.prod_union h_disj
+    have h23 : ∏ p ∈ ({2, 3} : Finset ℕ), (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) = 7 / 4 := by
+      simp [Finset.prod_insert, Finset.prod_singleton]
+      norm_num
+    have h_tail : ∏ k ∈ Finset.Icc 5 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤ 4 / 3 := by
+      have h_exp_le : ∏ k ∈ Finset.Icc 5 N, (1 + 1 / ((k : ℝ) * ((k : ℝ) - 1))) ≤
+          ∏ k ∈ Finset.Icc 5 N, Real.exp (1 / ((k : ℝ) * ((k : ℝ) - 1))) := by
+        apply Finset.prod_le_prod
+        · intro k hk
+          have hk5 : (5 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hk).1
+          have : 0 ≤ 1 / ((k : ℝ) * ((k : ℝ) - 1)) := by
+            have : 0 ≤ (k : ℝ) - 1 := by linarith
+            positivity
+          linarith
+        · intro k _
+          linarith [Real.add_one_le_exp (1 / ((k : ℝ) * ((k : ℝ) - 1)))]
+      rw [← Real.exp_sum] at h_exp_le
+      have h_sum_le := sum_inv_mul_sub_one_le N
+      exact h_exp_le.trans ((Real.exp_le_exp.mpr h_sum_le).trans exp_quarter_le_four_thirds)
+    calc ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))
+        ≤ (7 / 4 : ℝ) * ∏ p ∈ Finset.Icc 5 N, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+          rw [← h23, ← h_split]; exact h_le_union
+      _ ≤ (7 / 4 : ℝ) * (4 / 3 : ℝ) := by
+          apply mul_le_mul_of_nonneg_left h_tail (by norm_num)
+      _ = 7 / 3 := by norm_num
+  have h_final : (N : ℝ) * ∑ T ∈ P.powerset, ∏ p ∈ T, (1 / ((p : ℝ) * ((p : ℝ) - 1))) ≤
+      (7 / 3 : ℝ) * (N : ℝ) := by
+    rw [h_prod_eq]
+    calc (N : ℝ) * ∏ p ∈ P, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1)))
+        ≤ (N : ℝ) * (7 / 3 : ℝ) := mul_le_mul_of_nonneg_left h_prod_le (by positivity)
+      _ = (7 / 3 : ℝ) * (N : ℝ) := by ring
+  exact h_sum1.trans (h_sum2.trans h_final)
+
+private lemma mem_Iio_succ_iff_Icc_recip {c : ℝ} {N n : ℕ} :
+    n ∈ {k : ℕ | (φ k : ℝ) < c * k} ∩ Set.Iio (N + 1) ↔
+      n ∈ (Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k) := by
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Iio,
+    Finset.mem_filter, Finset.mem_Icc]
+  constructor
+  · rintro ⟨hk, hlt⟩
+    have hn0 : n ≠ 0 := by
+      rintro rfl
+      simp at hk
+    exact ⟨⟨Nat.pos_of_ne_zero hn0, Nat.lt_succ_iff.mp hlt⟩, hk⟩
+  · rintro ⟨⟨_, hle⟩, hk⟩
+    exact ⟨hk, Nat.lt_succ_iff.mpr hle⟩
+
+private lemma partialDensity_lt_eq_card_div_recip (c : ℝ) (N : ℕ) :
+    partialDensity {k : ℕ | (φ k : ℝ) < c * k} Set.univ (N + 1) =
+      (((Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k)).card : ℝ) / ((N + 1 : ℕ) : ℝ) := by
+  rw [partialDensity_univ_eq]
+  have hset : {k : ℕ | (φ k : ℝ) < c * k} ∩ Set.Iio (N + 1) =
+      (((Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k) : Finset ℕ) : Set ℕ) := by
+    ext n
+    simpa [Finset.mem_coe] using (mem_Iio_succ_iff_Icc_recip (c := c) (N := N) (n := n))
+  rw [hset, Set.ncard_coe_finset]
+
+/-- **Sharpened Linear Upper Bound on `f(c)` near `0`**:
+For all `c ∈ [0, 1]`, `f c ≤ (7 / 3 : ℝ) * c` (tightening `2 * exp 2 * c ≈ 14.778 * c`). -/
+theorem dist_le_seven_thirds_mul {f : ℝ → ℝ} (hf : IsDistributionOfPhiRatio f)
+    {c : ℝ} (hc : c ∈ Set.Icc (0 : ℝ) 1) :
+    f c ≤ (7 / 3 : ℝ) * c := by
+  rcases eq_or_lt_of_le hc.1 with rfl | hc_pos
+  · rw [dist_zero hf]; norm_num
+  have h_lim : Tendsto (fun N : ℕ =>
+      partialDensity {k : ℕ | (φ k : ℝ) < c * k} Set.univ (N + 1))
+      atTop (𝓝 (f c)) :=
+    (hf c hc).comp (Filter.tendsto_add_atTop_nat 1)
+  have h_bound : ∀ N : ℕ,
+      partialDensity {k : ℕ | (φ k : ℝ) < c * k} Set.univ (N + 1) ≤ (7 / 3 : ℝ) * c := by
+    intro N
+    rw [partialDensity_lt_eq_card_div_recip]
+    set A : Finset ℕ := (Finset.Icc 1 N).filter (fun k => (φ k : ℝ) < c * k)
+    have h_card_mul : (A.card : ℝ) / c ≤ ∑ n ∈ A, (n : ℝ) / (φ n : ℝ) := by
+      have h_le : ∑ _n ∈ A, (1 / c) ≤ ∑ n ∈ A, (n : ℝ) / (φ n : ℝ) := by
+        apply Finset.sum_le_sum
+        intro n hn
+        simp only [A, Finset.mem_filter, Finset.mem_Icc] at hn
+        have hn_pos : 0 < n := hn.1.1
+        have hphi_pos : (0 : ℝ) < (φ n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn_pos
+        rw [one_div, le_div_iff₀ hphi_pos, inv_mul_le_iff₀ hc_pos]
+        linarith [hn.2]
+      calc (A.card : ℝ) / c
+          = (A.card : ℝ) * (1 / c) := by ring
+        _ = ∑ _n ∈ A, (1 / c) := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ n ∈ A, (n : ℝ) / (φ n : ℝ) := h_le
+    have h_sum_sub : ∑ n ∈ A, (n : ℝ) / (φ n : ℝ) ≤
+        ∑ n ∈ Finset.Icc 1 N, (n : ℝ) / (φ n : ℝ) := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      intro n _ _
+      positivity
+    have h_ub := sum_div_totient_le_seven_thirds N
+    have h_A_le : (A.card : ℝ) ≤ (7 / 3 : ℝ) * c * (N : ℝ) := by
+      have h1 : (A.card : ℝ) / c ≤ (7 / 3 : ℝ) * (N : ℝ) :=
+        h_card_mul.trans (h_sum_sub.trans h_ub)
+      have h2 := (div_le_iff₀ hc_pos).mp h1
+      linarith
+    have hN1_pos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by positivity
+    calc (A.card : ℝ) / ((N + 1 : ℕ) : ℝ)
+        ≤ ((7 / 3 : ℝ) * c * (N : ℝ)) / ((N + 1 : ℕ) : ℝ) :=
+          div_le_div_of_nonneg_right h_A_le (le_of_lt hN1_pos)
+      _ = ((N : ℝ) / ((N : ℝ) + 1)) * ((7 / 3 : ℝ) * c) := by push_cast; ring
+      _ ≤ 1 * ((7 / 3 : ℝ) * c) := by
+          apply mul_le_mul_of_nonneg_right
+          · rw [div_le_one (by positivity)]; linarith
+          · positivity
+      _ = (7 / 3 : ℝ) * c := one_mul _
+  exact le_of_tendsto h_lim (Eventually.of_forall h_bound)
+
+end Erdos50.TotientReciprocalSharpen
