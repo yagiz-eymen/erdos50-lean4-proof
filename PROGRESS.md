@@ -53,6 +53,7 @@
 - `proofs/totient_third_moment_bounds.lean`: `totient_div_cube_le_incl_excl_thirty`, `sum_totient_div_cube_sandwich`, `dist_ge_markov_cube` (`9261/64000 * N ≤ ∑ (φ(n)/n)^3 ≤ 1457/3750 * N + 3`, `1 - 1457/(3750*c^3) ≤ f c`)
 - `proofs/totient_reciprocal_sharpen.lean`: `sum_div_totient_le_seven_thirds`, `dist_le_seven_thirds_mul` (`∑ n/φ(n) ≤ (7/3)*N`, `f c ≤ (7/3)*c`)
 - `proofs/totient_reciprocal_sq_sharpen.lean`: `sum_div_totient_sq_le_seven`, `dist_le_seven_mul_sq` (`∑ (n/φ(n))^2 ≤ 7*N`, `f c ≤ 7*c^2`)
+- `proofs/totient_chebyshev_envelope.lean`: `dist_le_chebyshev_mean`, `dist_global_lower_envelope`, `dist_global_upper_envelope`, `dist_concrete_table`
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -86,6 +87,7 @@
 - [x] Target 42A: Prove third-moment sandwich `[9261/64000, 1457/3750]` and cubic Markov lower bound `1 - 1457/(3750*c^3) ≤ f(c)` (`totient_third_moment_bounds.lean`)
 - [x] Target 43A: Tighten `k = 1` reciprocal mean `2*exp(2)*N` → `(7/3)*N` and `f(c) ≤ (7/3)*c` (`totient_reciprocal_sharpen.lean`)
 - [x] Target 45A: Tighten `k = 2` reciprocal mean `4*exp(4)*N` (`≈ 218.4*N`) → `7*N` and `f(c) ≤ 7*c^2` (`totient_reciprocal_sq_sharpen.lean`)
+- [x] Target 46A: Prove Chebyshev concentration around `21/40`, unified 4-regime lower/upper envelopes, and concrete table (`totient_chebyshev_envelope.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - **Target 44A (`totient_reciprocal_sharpen_v2.lean` — `∑ n/φ(n) ≤ 2*N` via `Q10 = (Icc 1 29).filter Nat.Prime`):** `whnf` hit 200,000-heartbeat deterministic timeout unfolding `(Finset.Icc 1 29).filter Nat.Prime` in `prod_one_add_inv_mul_le_two` across 3 attempts (`47731665084`, `47732318353`, `47732886033`). Reverted per circuit breaker; use explicit literal `Finset`s or smaller prime cutoffs (`≤ 5`) instead.
