@@ -60,6 +60,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 47. **`proofs/totient_reciprocal_cube_sharpen.lean`** — Sharp third-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^3 \le 24 N$ (993× tighter than $8 e^8 N \approx 23848 N$) and $f(c) \le 24 c^3$.
 48. **`proofs/totient_reciprocal_fourth_sharpen.lean`** — Sharp fourth-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^4 \le 129 N$ ($>10^6\times$ tighter than $16 e^{16} N \approx 1.42 \times 10^8 N$) and $f(c) \le 129 c^4$.
 49. **`proofs/master_bridge_v5.lean`** — Full 49-module unified summary (`erdos_50_master_v5_summary`).
+50. **`proofs/totient_reciprocal_fifth_sharpen.lean`** — Sharp fifth-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^5 \le 196 N$ ($>10^{13}\times$ tighter than $32 e^{32} N \approx 2.53 \times 10^{15} N$) and $f(c) \le 196 c^5$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.

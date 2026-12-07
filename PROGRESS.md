@@ -57,6 +57,7 @@
 - `proofs/totient_reciprocal_cube_sharpen.lean`: `sum_div_totient_cube_le_24`, `dist_le_24_mul_cube` (`∑ (n/φ(n))^3 ≤ 24*N`, `f c ≤ 24*c^3`)
 - `proofs/totient_reciprocal_fourth_sharpen.lean`: `sum_div_totient_fourth_le_129`, `dist_le_129_mul_fourth` (`∑ (n/φ(n))^4 ≤ 129*N`, `f c ≤ 129*c^4`)
 - `proofs/master_bridge_v5.lean`: `erdos_50_master_v5_summary` (unifies full 49-module suite)
+- `proofs/totient_reciprocal_fifth_sharpen.lean`: `sum_div_totient_fifth_le_196`, `dist_le_196_mul_fifth` (`∑ (n/φ(n))^5 ≤ 196*N`, `f c ≤ 196*c^5`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -94,6 +95,7 @@
 - [x] Target 47A: Tighten `k = 3` reciprocal mean `8*exp(8)*N` (`≈ 23847.7*N`) → `24*N` and `f(c) ≤ 24*c^3` (`totient_reciprocal_cube_sharpen.lean`)
 - [x] Target 48A: Tighten `k = 4` reciprocal mean `16*exp(16)*N` (`≈ 1.42e8*N`) → `129*N` and `f(c) ≤ 129*c^4` (`totient_reciprocal_fourth_sharpen.lean`)
 - [x] Target 49A: Unify full 49-module suite in `master_bridge_v5.lean`
+- [x] Target 50A: Tighten `k = 5` reciprocal mean `32*exp(32)*N` (`≈ 2.53e15*N`) → `196*N` and `f(c) ≤ 196*c^5` (`totient_reciprocal_fifth_sharpen.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - **Target 44A (`totient_reciprocal_sharpen_v2.lean` — `∑ n/φ(n) ≤ 2*N` via `Q10 = (Icc 1 29).filter Nat.Prime`):** `whnf` hit 200,000-heartbeat deterministic timeout unfolding `(Finset.Icc 1 29).filter Nat.Prime` in `prod_one_add_inv_mul_le_two` across 3 attempts (`47731665084`, `47732318353`, `47732886033`). Reverted per circuit breaker; use explicit literal `Finset`s or smaller prime cutoffs (`≤ 5`) instead.
