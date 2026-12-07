@@ -57,6 +57,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 44. **`proofs/totient_reciprocal_sharpen.lean`** — Sharpened Landau-type reciprocal mean $\sum_{n=1}^N \frac{n}{\varphi(n)} \le \frac{7}{3} N$ (tightening $2 e^2 N \approx 14.78 N$) and $f(c) \le \frac{7}{3} c$.
 45. **`proofs/totient_reciprocal_sq_sharpen.lean`** — Sharp second-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^2 \le 7 N$ (31× tighter than $4 e^4 N \approx 218.4 N$) and $f(c) \le 7 c^2$.
 46. **`proofs/totient_chebyshev_envelope.lean`** — Chebyshev concentration around $\frac{21}{40}$, unified 4-regime lower/upper envelopes, and concrete table ($f(\frac{1}{10}) \le 0.07$, $\frac{1}{30} \le f(\frac{1}{2}) \le \frac{19}{20}$, $f(\frac{9}{10}) \ge \frac{5107}{10935}$).
+47. **`proofs/totient_reciprocal_cube_sharpen.lean`** — Sharp third-moment reciprocal mean $\sum_{n=1}^N \left(\frac{n}{\varphi(n)}\right)^3 \le 24 N$ (993× tighter than $8 e^8 N \approx 23848 N$) and $f(c) \le 24 c^3$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.

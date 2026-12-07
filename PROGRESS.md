@@ -54,6 +54,7 @@
 - `proofs/totient_reciprocal_sharpen.lean`: `sum_div_totient_le_seven_thirds`, `dist_le_seven_thirds_mul` (`∑ n/φ(n) ≤ (7/3)*N`, `f c ≤ (7/3)*c`)
 - `proofs/totient_reciprocal_sq_sharpen.lean`: `sum_div_totient_sq_le_seven`, `dist_le_seven_mul_sq` (`∑ (n/φ(n))^2 ≤ 7*N`, `f c ≤ 7*c^2`)
 - `proofs/totient_chebyshev_envelope.lean`: `dist_le_chebyshev_mean`, `dist_global_lower_envelope`, `dist_global_upper_envelope`, `dist_concrete_table`
+- `proofs/totient_reciprocal_cube_sharpen.lean`: `sum_div_totient_cube_le_24`, `dist_le_24_mul_cube` (`∑ (n/φ(n))^3 ≤ 24*N`, `f c ≤ 24*c^3`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -88,6 +89,7 @@
 - [x] Target 43A: Tighten `k = 1` reciprocal mean `2*exp(2)*N` → `(7/3)*N` and `f(c) ≤ (7/3)*c` (`totient_reciprocal_sharpen.lean`)
 - [x] Target 45A: Tighten `k = 2` reciprocal mean `4*exp(4)*N` (`≈ 218.4*N`) → `7*N` and `f(c) ≤ 7*c^2` (`totient_reciprocal_sq_sharpen.lean`)
 - [x] Target 46A: Prove Chebyshev concentration around `21/40`, unified 4-regime lower/upper envelopes, and concrete table (`totient_chebyshev_envelope.lean`)
+- [x] Target 47A: Tighten `k = 3` reciprocal mean `8*exp(8)*N` (`≈ 23847.7*N`) → `24*N` and `f(c) ≤ 24*c^3` (`totient_reciprocal_cube_sharpen.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - **Target 44A (`totient_reciprocal_sharpen_v2.lean` — `∑ n/φ(n) ≤ 2*N` via `Q10 = (Icc 1 29).filter Nat.Prime`):** `whnf` hit 200,000-heartbeat deterministic timeout unfolding `(Finset.Icc 1 29).filter Nat.Prime` in `prod_one_add_inv_mul_le_two` across 3 attempts (`47731665084`, `47732318353`, `47732886033`). Reverted per circuit breaker; use explicit literal `Finset`s or smaller prime cutoffs (`≤ 5`) instead.
