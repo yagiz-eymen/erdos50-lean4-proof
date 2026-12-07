@@ -52,6 +52,7 @@ Every module compiles cleanly with `lake build` and passes strict integrity chec
 39. **`proofs/master_bridge_v4.lean`** — Full 39-module unified summary (`erdos_50_master_v4_summary`).
 40. **`proofs/totient_mean_square_bounds.lean`** — Second-moment sandwich $\frac{441}{1600} N \le \sum_{n=1}^N \left(\frac{\varphi(n)}{n}\right)^2 \le \frac{55}{108} N + 2$ and quadratic Markov lower bound $1 - \frac{55}{108 c^2} \le f(c)$.
 41. **`proofs/totient_mean_square_sharpen.lean`** — Sharpened `{2, 3, 5}` second-moment sandwich $\frac{441}{1600} N \le \sum_{n=1}^N \left(\frac{\varphi(n)}{n}\right)^2 \le \frac{319}{675} N + 2$ and $1 - \frac{319}{675 c^2} \le f(c)$.
+42. **`proofs/totient_tail_variance_bounds.lean`** — Quadratic tail moment $\sum_{n=1}^N (1 - \frac{\varphi(n)}{n})^2 \le \frac{1141}{2700} N + 2$, empirical variance $\le \frac{8509}{43200} N + 2$, and $f(c) \le \frac{1141}{2700 (1-c)^2}$.
 
 ## Open Conjecture Status
 The full Erdős Problem #50 ($\neg \exists x \in [0, 1],\ \exists y > 0,\ f'(x) = y$ for *all* $x \in [0, 1]$, including badly-approximable irrationals) remains an open \$250 problem. `proofs/sharpened_multi_totient.lean` isolates the exact remaining gap: proving `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp`.
