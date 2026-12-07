@@ -87,7 +87,7 @@ private lemma ite_dvd_mul (n p q : ℕ) (hcop : Nat.Coprime p q) :
     ⟨fun h => ⟨dvd_trans (dvd_mul_right p q) h, dvd_trans (dvd_mul_left q p) h⟩,
      fun ⟨hp, hq⟩ => hcop.mul_dvd_of_dvd_of_dvd hp hq⟩
   by_cases hp : p ∣ n <;> by_cases hq : q ∣ n <;> simp [hp, hq, hdvd]
-  push_cast; ring
+  ring
 
 /-- **Pointwise `{2, 3, 5, 7}` Inclusion-Exclusion Upper Bound** on `φ(n)/n`. -/
 theorem totient_div_le_incl_excl_210 {n : ℕ} (hn : 0 < n) :
@@ -140,7 +140,7 @@ theorem totient_div_le_incl_excl_210 {n : ℕ} (hn : 0 < n) :
   have h70 := ite_dvd_mul n 2 35 (by decide)
   have h105 := ite_dvd_mul n 3 35 (by decide)
   have h210 := ite_dvd_mul n 2 105 (by decide)
-  norm_num at h6 h10 h14 h15 h21 h35 h30 h42 h70 h105 h210
+  simp only [Nat.reduceMul, Nat.cast_ofNat] at h6 h10 h14 h15 h21 h35 h30 h42 h70 h105 h210
   have h_expand :
       (1 - if 2 ∣ n then (1 / 2 : ℝ) else 0) *
       ((1 - if 3 ∣ n then (1 / 3 : ℝ) else 0) *
