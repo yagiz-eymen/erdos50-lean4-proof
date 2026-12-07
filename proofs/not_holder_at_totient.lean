@@ -99,6 +99,7 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
         rw [div_lt_div_iff_of_pos_right hδ']; norm_num
       linarith
     have h_inv := one_div_lt_one_div_of_lt (by positivity) h1_lt
+    dsimp [h]
     simpa [one_div_one_div] using h_inv
   have hh_lt_δ : h < δ := lt_of_lt_of_le hh_lt_δ' (min_le_left δ x)
   have hh_lt_x : h < x := lt_of_lt_of_le hh_lt_δ' (min_le_right δ x)
@@ -108,7 +109,8 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
     have h_ceil : Nat.ceil (2 * x / h) ≤ 2 ^ (q * j + 1) := by
       apply Nat.ceil_le.mpr
       have h2x_le : 2 * x / h ≤ 2 * (2 : ℝ) ^ (q * j) := by
-        have h_eq : 2 * x / h = 2 * x * (2 : ℝ) ^ (q * j) := by dsimp [h]; ring
+        have h_eq : 2 * x / h = 2 * x * (2 : ℝ) ^ (q * j) := by
+          dsimp [h]; rw [div_div_eq_mul_div, div_one]
         rw [h_eq]
         nlinarith [show (0 : ℝ) < (2 : ℝ) ^ (q * j) by positivity]
       have h_pow_eq : ((2 ^ (q * j + 1) : ℕ) : ℝ) = 2 * (2 : ℝ) ^ (q * j) := by
@@ -121,11 +123,11 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
       have h_le1 : Nat.ceil (2 * x / h) + 1 ≤ 2 ^ (q * j + 1) + 1 := by omega
       have h_lt2 : 2 ^ (q * j + 1) + 1 < 2 ^ (q * j + 2) := by
         rw [pow_succ]
-        have : 1 < 2 ^ (q * j + 1) := by
+        have h_gt1 : 1 < 2 ^ (q * j + 1) := by
           have : 1 ≤ q * j := Nat.mul_pos hq_pos (by omega)
           calc 1 < 2 ^ 1 := by norm_num
             _ ≤ 2 ^ (q * j + 1) := Nat.pow_le_pow_right (by decide) (by omega)
-        omega
+        linarith
       exact lt_of_le_of_lt h_le1
         (lt_of_lt_of_le h_lt2 (Nat.pow_le_pow_right (by decide) (by omega)))
     exact max_lt h1 h2
@@ -187,8 +189,10 @@ theorem not_holder_at_totient_value {f : ℝ → ℝ} (hf : IsDistributionOfPhiR
         _ = Real.exp (-3 : ℝ) * (j : ℝ) ^ 3 := by ring
     rw [mul_one_div, div_lt_div_iff₀ (by positivity) (by positivity)]
     linarith
+  have h_lb' : Real.exp (-3 : ℝ) / (4 * (m : ℝ) * ((Nat.log 2 M + 1 : ℕ) : ℝ) ^ 2) ≤
+      f x - f (x - h) := h_lb
   exact ⟨h, hh_pos, hh_lt_δ, hh_lt_x,
-    lt_of_le_of_lt hC_le (lt_of_lt_of_le h_strict (h_rhs_ge.trans h_lb))⟩
+    lt_of_le_of_lt hC_le (lt_of_lt_of_le h_strict (h_rhs_ge.trans h_lb'))⟩
 
 /-- **Nowhere Locally `α`-Hölder Continuous on Any Subinterval `(a, b) ⊆ [0, 1]`**:
 For every `0 ≤ a < b ≤ 1`, every `α > 0`, and every `C : ℝ`,
@@ -203,7 +207,7 @@ theorem no_holder_on_any_interval {f : ℝ → ℝ} (hf : IsDistributionOfPhiRat
   have ha'_pos : 0 < a' := lt_of_lt_of_le (by linarith) (le_max_right a (b' / 2))
   have ha'b' : a' < b' := by
     dsimp [a', b']
-    exact max_lt hab (by linarith)
+    exact max_lt (by linarith) (by linarith)
   obtain ⟨m, hm, hax', hxb'⟩ := totient_values_dense_Ioo ha'_pos ha'b' hb'_lt 1
   set x : ℝ := (φ m : ℝ) / (m : ℝ)
   have hax : a < x := lt_of_le_of_lt (le_max_left a (b' / 2)) hax'
