@@ -41,6 +41,7 @@
 - `proofs/totient_markov_density_bounds.lean`: `dist_le_markov`, `dist_ge_markov`, `dist_markov_sandwich` (`1 - 2/(3*c) ≤ f c ≤ 1/(2*(1-c))`)
 - `proofs/totient_mean_value_sharpen_v2.lean`: `totient_div_le_incl_excl_thirty`, `sum_totient_div_le_sixteen_twentyfifths` (`∑ φ(n)/n ≤ 16/25 * N + 2`)
 - `proofs/totient_markov_density_v2.lean`: `dist_ge_markov_v2`, `dist_markov_sandwich_v2` (`1 - 16/(25*c) ≤ f c ≤ 1/(2*(1-c))`)
+- `proofs/totient_mean_value_lower_sharpen_v2.lean`: `sum_one_sub_totient_div_le_nineteen_fortieths`, `sum_totient_div_ge_twenty_one_fortieths`, `sum_totient_div_sandwich_v2` (`21/40 * N ≤ ∑ φ(n)/n ≤ 16/25 * N + 2`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -62,6 +63,7 @@
 - [x] Target 30A: Explicit two-sided Markov density bounds `1 - 2/(3*c) ≤ f(c) ≤ 1/(2*(1-c))` (`totient_markov_density_bounds.lean`)
 - [x] Target 31A: Tighten mean-value upper bound `(2/3) * N + 1` → `(16/25) * N + 2` via `{2, 3, 5}` inclusion-exclusion (`totient_mean_value_sharpen_v2.lean`)
 - [x] Target 32A: Tighten Markov lower bound `1 - 2/(3*c)` → `1 - 16/(25*c)` (`totient_markov_density_v2.lean`)
+- [x] Target 33A: Tighten mean-value lower bound `1/2 * N` → `21/40 * N` (`0.525 * N`) via primes `≤ 47` (`totient_mean_value_lower_sharpen_v2.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)
