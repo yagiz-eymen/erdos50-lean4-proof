@@ -30,12 +30,11 @@ theorem erdos_50_master_v6_summary {f : ℝ → ℝ} (hf : IsDistributionOfPhiRa
     (f (1 / 10) ≤ 196 / 100000 ∧
       ((1 / 30 : ℝ) ≤ f (1 / 2) ∧ f (1 / 2) ≤ (19 / 20 : ℝ)) ∧
       (5107 / 10935 : ℝ) ≤ f (9 / 10)) := by
-  have hv5 := erdos_50_master_v5_summary hf
   refine ⟨fun N => sum_div_totient_fifth_le_196 N,
     fun _ hc => dist_le_196_mul_fifth hf hc,
     fun _ hα C => not_holder_at_one hf hα C,
     ?_⟩
-  refine ⟨?_, hv5.2.2.2.2.2.2.2.2.2⟩
+  refine ⟨?_, (dist_concrete_table hf).2⟩
   have h5 := dist_le_196_mul_fifth hf (c := 1 / 10) (by norm_num)
   norm_num at h5
   exact h5
