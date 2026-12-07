@@ -43,7 +43,6 @@ theorem erdos_50_master_v6_summary {f : ℝ → ℝ} (hf : IsDistributionOfPhiRa
     ?_⟩
   refine ⟨?_, (dist_concrete_table hf).2⟩
   have h5 := dist_le_196_mul_fifth hf (c := 1 / 10) (by norm_num)
-  norm_num at h5
-  exact h5
+  linarith
 
 end Erdos50.MasterBridgeV6
