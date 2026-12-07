@@ -72,10 +72,16 @@ private lemma sum_inv_mul_sub_one_le (N : ℕ) :
         simp only [Finset.mem_Icc, Finset.mem_insert]
         omega
       rw [h_split, Finset.sum_insert (by simp [Finset.mem_Icc]), ih]
-      have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
-      have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+      have hm_ne : (m : ℝ) ≠ 0 := by positivity
+      have hm1_ne : (m : ℝ) + 1 ≠ 0 := by positivity
+      have h_term : (1 : ℝ) / (((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1)) =
+          1 / (m : ℝ) - 1 / ((m : ℝ) + 1) := by
+        push_cast
+        rw [add_sub_cancel_right]
+        field_simp
+        ring
       push_cast
-      field_simp
+      rw [h_term]
       ring
   by_cases hN : 4 ≤ N
   · rw [h_exact N hN]
@@ -122,7 +128,7 @@ theorem sum_div_totient_le_seven_thirds (N : ℕ) :
       intro T hT
       have hT_sub : T ⊆ n.primeFactors := Finset.mem_powerset.mp hT
       refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (hT_sub.trans (hsub_pf n hn)), ?_⟩
-      exact dvd_trans (Finset.prod_dvd_prod_of_subset id hT_sub) (Nat.prod_primeFactors_dvd n)
+      exact dvd_trans (Finset.prod_dvd_prod_of_subset _ _ _ hT_sub) (Nat.prod_primeFactors_dvd n)
     apply Finset.sum_le_sum_of_subset_of_nonneg h_sub
     intro T hT _
     apply Finset.prod_nonneg
@@ -216,21 +222,37 @@ theorem sum_div_totient_le_seven_thirds (N : ℕ) :
       rw [← Finset.prod_sdiff hsub_P, mul_comm]
       apply le_mul_of_one_le_right
       · apply Finset.prod_nonneg
-        intro p _
-        positivity
-      · apply Finset.one_le_prod'
         intro p hp
-        have hp_mem : p ∈ ({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N := (Finset.mem_sdiff.mp hp).1
         have hp_ge2 : (2 : ℝ) ≤ (p : ℝ) := by
-          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Icc] at hp_mem
-          rcases hp_mem with (rfl | rfl) | ⟨h5, _⟩
-          · norm_num
-          · norm_num
-          · exact_mod_cast (by omega : 2 ≤ p)
-        have : 0 ≤ 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by
-          have : 0 ≤ (p : ℝ) - 1 := by linarith
-          positivity
-        linarith
+          exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
+        have : 0 ≤ (p : ℝ) - 1 := by linarith
+        positivity
+      · have h_one_le : ∀ s : Finset ℕ, (∀ p ∈ s, p ∈ (({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N) \ P) →
+            1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) := by
+          intro s hs
+          induction s using Finset.induction_on with
+          | empty => simp
+          | insert a s ha ih =>
+            rw [Finset.prod_insert ha]
+            have ha_mem : a ∈ ({2, 3} : Finset ℕ) ∪ Finset.Icc 5 N :=
+              (Finset.mem_sdiff.mp (hs a (Finset.mem_insert_self a s))).1
+            have ha_ge2 : (2 : ℝ) ≤ (a : ℝ) := by
+              simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Icc] at ha_mem
+              rcases ha_mem with (rfl | rfl) | ⟨h5, _⟩
+              · norm_num
+              · norm_num
+              · exact_mod_cast (by omega : 2 ≤ a)
+            have ha1 : 1 ≤ 1 + 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by
+              have : 0 ≤ (a : ℝ) - 1 := by linarith
+              have : 0 ≤ 1 / ((a : ℝ) * ((a : ℝ) - 1)) := by positivity
+              linarith
+            have ih' : 1 ≤ ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+              ih (fun p hp => hs p (Finset.mem_insert_of_mem hp))
+            calc (1 : ℝ) = 1 * 1 := by norm_num
+              _ ≤ (1 + 1 / ((a : ℝ) * ((a : ℝ) - 1))) *
+                    ∏ p ∈ s, (1 + 1 / ((p : ℝ) * ((p : ℝ) - 1))) :=
+                  mul_le_mul ha1 ih' (by norm_num) (by linarith)
+        exact h_one_le _ (fun _ hp => hp)
     have h_disj : Disjoint ({2, 3} : Finset ℕ) (Finset.Icc 5 N) := by
       rw [Finset.disjoint_left]
       intro p hp1 hp2
