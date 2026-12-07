@@ -34,7 +34,7 @@ theorem erdos_50_master_v6_summary {f : ℝ → ℝ} (hf : IsDistributionOfPhiRa
     fun _ hc => dist_le_196_mul_fifth hf hc,
     fun _ hα C => not_holder_at_one hf hα C,
     ?_⟩
-  refine ⟨?_, (dist_concrete_table hf).2⟩
+  refine ⟨?_, (Erdos50.TotientChebyshevEnvelope.dist_concrete_table hf).2⟩
   have h5 := dist_le_196_mul_fifth hf (c := 1 / 10) (by norm_num)
   norm_num at h5
   exact h5
