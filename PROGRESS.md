@@ -48,6 +48,7 @@
 - `proofs/dist_double_exp_lower_bound.lean`: `dist_ge_double_exp_inv`, `dist_half_explicit_bracket` (`1 / 4^(2^⌈2/c⌉) ≤ f c`, `1/30 ≤ f(1/2) ≤ 19/20`)
 - `proofs/master_bridge_v4.lean`: `erdos_50_master_v4_summary` (unifies full 39-module suite)
 - `proofs/totient_mean_square_bounds.lean`: `totient_div_sq_le_incl_excl_six`, `sum_totient_div_sq_le`, `sum_totient_div_sq_ge`, `dist_ge_markov_sq` (`441/1600 * N ≤ ∑ (φ(n)/n)^2 ≤ 55/108 * N + 2`, `1 - 55/(108*c^2) ≤ f c`)
+- `proofs/totient_mean_square_sharpen.lean`: `totient_div_sq_le_incl_excl_thirty`, `sum_totient_div_sq_le_319_675`, `sum_totient_div_sq_sandwich`, `dist_ge_markov_sq_v2` (`∑ (φ(n)/n)^2 ≤ 319/675 * N + 2`, `1 - 319/(675*c^2) ≤ f c`)
 
 ## Open Gap & Next Targets
 - [ ] **Gap:** `TwoSidedCollectiveMassSqHypothesis` on `IsReducedBadlyApproxSharp` (open problem — do NOT brute-force directly; attack via sub-lemmas below)
@@ -76,6 +77,7 @@
 - [x] Target 37A: Prove explicit doubly-exponential lower bound `1 / 4^(2^⌈2/c⌉) ≤ f(c)` and `1/30 ≤ f(1/2) ≤ 19/20` (`dist_double_exp_lower_bound.lean`)
 - [x] Target 38A: Unify full 39-module suite in `master_bridge_v4.lean`
 - [x] Target 39A: Prove second-moment sandwich `441/1600 * N ≤ ∑ (φ(n)/n)^2 ≤ 55/108 * N + 2` and quadratic Markov lower bound `1 - 55/(108*c^2) ≤ f(c)` (`totient_mean_square_bounds.lean`)
+- [x] Target 40A: Tighten second-moment upper bound `55/108` → `319/675` (`0.4726`) and quadratic Markov bound `1 - 319/(675*c^2) ≤ f(c)` via `{2, 3, 5}` (`totient_mean_square_sharpen.lean`)
 
 ## Dead Ends (DO NOT RETRY)
 - (None logged yet)
