@@ -23,7 +23,7 @@ private lemma totient_div_eq_prod_primeFactors {n : ℕ} (hn : 0 < n) :
   have h_prod_pos : (0 : ℝ) < ∏ p ∈ n.primeFactors, (p : ℝ) :=
     Finset.prod_pos (fun p hp => by exact_mod_cast (Nat.pos_of_mem_primeFactors hp))
   have h_prod_ne : (∏ p ∈ n.primeFactors, (p : ℝ)) ≠ 0 := ne_of_gt h_prod_pos
-  have h_nat_prod_ne : (∏ p ∈ n.primeFactors, p : ℝ) ≠ 0 := by
+  have h_nat_prod_ne : ((∏ p ∈ n.primeFactors, p : ℕ) : ℝ) ≠ 0 := by
     simpa [Nat.cast_prod] using h_prod_ne
   have h_tot := Nat.totient_eq_div_primeFactors_mul n
   have h_cast : (φ n : ℝ) =
@@ -120,7 +120,7 @@ theorem totient_div_le_incl_excl_thirty {n : ℕ} (hn : 0 < n) :
         - (if 30 ∣ n then (1 / 30 : ℝ) else 0) := by
     by_cases h2 : 2 ∣ n <;> by_cases h3 : 3 ∣ n <;> by_cases h5 : 5 ∣ n <;>
     · simp [S, h2, h3, h5, h6, h10, h15, h30, Finset.filter_insert, Finset.filter_singleton]
-      norm_num
+      try norm_num
   linarith
 
 private lemma card_Icc_filter_dvd (N d : ℕ) (hd : 0 < d) :
@@ -138,12 +138,12 @@ private lemma card_Icc_filter_dvd (N d : ℕ) (hd : 0 < d) :
       · exact (Nat.le_div_iff_mul_le hd).mpr (by linarith)
     · rintro ⟨k, ⟨hk1, hkN⟩, rfl⟩
       refine ⟨⟨?_, ?_⟩, ⟨k, rfl⟩⟩
-      · exact Nat.one_le_mul hd hk1
+      · exact Nat.mul_pos hd hk1
       · calc d * k ≤ d * (N / d) := Nat.mul_le_mul_left d hkN
           _ ≤ N := Nat.mul_div_le N d
   rw [h_bij, Finset.card_image_of_injective _ (fun a b h => mul_left_cancel₀ (Nat.ne_of_gt hd) h),
     Nat.card_Icc]
-  omega
+  exact Nat.add_sub_cancel (N / d) 1
 
 private lemma sum_Icc_ite_dvd (N d : ℕ) (c : ℝ) (hd : 0 < d) :
     ∑ n ∈ Finset.Icc 1 N, (if d ∣ n then c else 0) = ((N / d : ℕ) : ℝ) * c := by
@@ -198,7 +198,7 @@ theorem sum_totient_div_le_sixteen_twentyfifths (N : ℕ) :
         + ((N / 15 : ℕ) : ℝ) * (1 / 15 : ℝ)
         - ((N / 30 : ℕ) : ℝ) * (1 / 30 : ℝ) := by
     simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
-      Nat.card_Icc, nsmul_eq_mul, mul_one]
+      nsmul_eq_mul, mul_one]
     have hcard : ((Finset.Icc 1 N).card : ℝ) = (N : ℝ) := by
       rw [Nat.card_Icc]
       exact_mod_cast (by omega : N + 1 - 1 = N)
